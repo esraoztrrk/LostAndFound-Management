@@ -21,3 +21,9 @@ Bu masaüstü uygulaması, üniversite yerleşkesindeki danışma ve güvenlik b
 - C#
 - Windows Forms (WinForms)
 - SQL
+
+##### 📊 Proje Takip Panosu
+
+Projenin geliştirme sürecini ve görevlerin durumlarını aşağıdaki GitHub Projects panosu üzerinden takip edebilirsiniz.
+
+🔗 [LostAndFound - Görev Takip Panosu]()
