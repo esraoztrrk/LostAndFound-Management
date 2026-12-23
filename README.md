@@ -26,4 +26,4 @@ Bu masaüstü uygulaması, üniversite yerleşkesindeki danışma ve güvenlik b
 
 Projenin geliştirme sürecini ve görevlerin durumlarını aşağıdaki GitHub Projects panosu üzerinden takip edebilirsiniz.
 
-🔗 [LostAndFound - Görev Takip Panosu]()
+🔗 [LostAndFound - Görev Takip Panosu](https://github.com/users/esraoztrrk/projects/2)
