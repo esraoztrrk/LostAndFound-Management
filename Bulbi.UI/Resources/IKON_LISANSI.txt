@@ -1,0 +1,5 @@
+ikonlar.ttf, Material Design Icons (Pictogrammers, https://pictogrammers.com) 7.4.47 yazı tipinden
+yalnızca bu projede kullanılan ikonlar seçilerek hazırlanmıştır. Çizimler değiştirilmemiştir,
+sadece karakter kodları yeniden numaralandırılmıştır.
+
+Lisans: Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0

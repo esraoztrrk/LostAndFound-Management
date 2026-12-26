@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Arayüz katmanı: Windows Forms uygulaması (başlangıç projesi). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Bulbi</AssemblyName>
+    <RootNamespace>Bulbi.UI</RootNamespace>
+    <ApplicationIcon>Resources\bulbi.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationDefaultFont>Segoe UI, 10pt</ApplicationDefaultFont>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FlashCap" Version="1.14.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Görseller programın içine gömülür, böylece ayrı dosya taşımaya gerek kalmaz. -->
+    <EmbeddedResource Include="Resources\bulbi.ico" />
+    <EmbeddedResource Include="Resources\*.png" />
+    <EmbeddedResource Include="Resources\ikonlar.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Bağlantı ayarları programın yanına kopyalanır. appsettings.json yalnızca bu bilgisayarda durur, depoya gönderilmez. -->
+    <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bulbi.Entities\Bulbi.Entities.csproj" />
+    <ProjectReference Include="..\Bulbi.DAL\Bulbi.DAL.csproj" />
+    <ProjectReference Include="..\Bulbi.BLL\Bulbi.BLL.csproj" />
+  </ItemGroup>
+
+</Project>

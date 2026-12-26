@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Veri katmanı: yalnızca Entities katmanını tanır. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bulbi.Entities\Bulbi.Entities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SQL Server'a bağlanmak için Microsoft'un paketi (MIT lisanslı). -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <!-- SqlClient bunun güvenlik açığı bulunan 10.0.15 sürümünü getiriyordu, düzeltilmiş sürüm seçildi. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Test projesi, SQL cümlelerini denetleyebilmek için "internal" üyeleri görebilir. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Bulbi.Tests" />
+  </ItemGroup>
+
+</Project>

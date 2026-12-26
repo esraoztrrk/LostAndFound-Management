@@ -1,0 +1,19 @@
+# Gerçek sunucu adı ve şifre burada durur, GitHub'a ASLA gitmemelidir.
+# (Boş örneği olan appsettings.example.json gönderilir.)
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+
+# Derleme çıktıları: herkes kendi bilgisayarında yeniden üretir
+bin/
+obj/
+yayin/
+*.zip
+
+# Visual Studio ve işletim sisteminin kişisel dosyaları
+.vs/
+*.user
+*.suo
+TestResults/
+.DS_Store
+Thumbs.db

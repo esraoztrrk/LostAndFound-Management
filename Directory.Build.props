@@ -1,0 +1,14 @@
+<Project>
+  <!-- Bütün projelerin ortak ayarları. Her .csproj içine tek tek yazmamak için burada duruyor. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Mac/Linux üzerinde de Windows projesinin derlenebilmesini sağlar. Windows'ta etkisi yoktur. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Paketlerin sadece Türkçe/İngilizce dil dosyalarını al, klasör kalabalığı oluşmasın. -->
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <Version>1.0.0</Version>
+    <Product>BULBİ - Kayıp Eşya Yönetim Sistemi</Product>
+  </PropertyGroup>
+</Project>

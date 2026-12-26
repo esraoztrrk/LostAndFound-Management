@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- İş katmanı: Entities ve DAL katmanlarını kullanır, arayüzü tanımaz. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <!-- 6.2.4 ücretsiz (MIT) lisanslıdır. 6.5 ve sonrası lisans anahtarı istediği için YÜKSELTİLMEMELİDİR.
+         Köşeli parantez "tam olarak bu sürüm" demektir. -->
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <!-- PDFsharp'ın kullandığı eski sürümde güvenlik açığı bildirildiği için güncel sürümü açıkça istiyoruz. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bulbi.Entities\Bulbi.Entities.csproj" />
+    <ProjectReference Include="..\Bulbi.DAL\Bulbi.DAL.csproj" />
+  </ItemGroup>
+
+</Project>
