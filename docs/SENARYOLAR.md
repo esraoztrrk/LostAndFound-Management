@@ -11,7 +11,8 @@
 >   çalıştırıldı, her işlemden sonra tablolar sorgulanarak denetlendi.
 > - Kayıp bildirimi, değerli eşya kaydı, eşleşme, numarasız teslimin reddi, teslim ve ikinci teslimin reddi 29.12.2026'da programın
 >   kendi pencerelerinde de denendi (tıklamalar ve yazılar pencerelere bir betikle gönderildi).
-> - Laboratuvar sunucusunda henüz deneme yapılmadı.
+> - Laboratuvar sunucusunda (MySQL 8.0.46) 30.12.2026'da program açılarak denendi: eşya kaydı, numarasız teslimin reddi, değerli eşya
+>   teslimi ve ikinci teslimin reddi beklendiği gibi çalıştı. Dokuz senaryonun tamamı orada tekrarlanmadı.
 
 ## Özet
 
