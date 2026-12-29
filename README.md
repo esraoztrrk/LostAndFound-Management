@@ -3,79 +3,24 @@
 Nesne Yönelimli Programlama dersi dönem projesi  
 **Grup G06 - Esra Öztürk** · Konu: *Kayıp Eşya ve Teslim Takibi* (bireysel proje)
 
-## Projenin amacı
-
 Üniversite yerleşkesinde bulunan eşyalar danışma ve güvenlik birimine bırakılır. BULBİ bu eşyaları kaydeder,
 hangi dolapta durduğunu gösterir, kayıp bildirimi yapan kişilerle eşleştirir ve **doğru kişiye bir kez** teslim edilmesini sağlar.
 
-Programı iki kişi türü kullanır:
-
-| Kullanıcı | Yapabildikleri |
-|---|---|
-| **Görevli** | Eşya kaydeder, arar, bölmeye yerleştirir, teslim eder, rapor alır |
-| **Yönetici** | Görevlinin yaptıklarına ek olarak eşya siler ve geri yükler; kategori, konum, dolap ve kurum ayarlarını değiştirir |
-
-## Üç temel iş kuralı
-
-| Kural | Örnek |
-|---|---|
-| **1.** Teslim edilen eşya ikinci kez teslim edilemez, durumu dışarıdan değiştirilemez | "Siyah cüzdan" Ahmet Yılmaz'a verildi. Tekrar *Teslim Et* denirse: **"Bu eşya daha önce teslim edilmiştir."** |
-| **2.** Değerli eşyada Öğrenci No veya T.C. Kimlik No zorunlu, standart eşyada yalnızca ad soyad yeterli | "iPhone 13" numarasız verilmez, "Mavi şemsiye" ad soyadla verilir |
-| **3.** Eşya adı ve bulunduğu yer boş olamaz, bulunma tarihi bugünden ileri olamaz | Tarih olarak yarın seçilip *Kaydet* denirse kayıt açılmaz, uyarı çıkar |
-
-## Kullanılan teknolojiler
-
-| Teknoloji | Sürüm | Ne için |
-|---|---|---|
-| C# / .NET | .NET 10 (SDK 10.0.4xx) | Programlama dili ve çalışma ortamı |
-| Windows Forms | `net10.0-windows` | Ekranlar |
-| MySQL | 8.0.16 ve sonrası | Kalıcı veri (ayar dosyası doldurulunca) |
-| MySqlConnector | 3.1.0 | MySQL bağlantısı |
-| ClosedXML | 0.105.1 | Excel raporu |
-| PDFsharp-MigraDoc | 6.2.4 | PDF tutanak ve rapor |
-| FlashCap | 1.14.0 | Kameradan fotoğraf çekme |
-| xUnit | 2.9.3 | Birim testleri |
+C#, .NET 10, Windows Forms ve MySQL ile katmanlı mimaride geliştirilmiştir.
 
 ## Kurulum
 
-1. **Visual Studio** kurulu olmalı, kurulumda **".NET masaüstü geliştirme"** iş yükü seçilmeli.
-   .NET 10 projelerini açmak için **Visual Studio 2026** gerekir; 2022 sürümü .NET 10'u resmî olarak desteklemez.
-2. Projeyi indirin ve klasördeki **`Bulbi.sln`** dosyasını açın.
-3. NuGet paketleri ilk derlemede kendiliğinden iner. İnmezse: *Solution Explorer → Bulbi.sln'e sağ tık → Restore NuGet Packages*.
-4. **Bulbi.UI** projesine sağ tıklayıp **Set as Startup Project** deyin.
-5. **F5** ile çalıştırın.
+### 1. Veritabanı
 
-Komut satırından da çalıştırılabilir:
+MySQL 8.0.16 veya daha yeni bir sürüm gerekir. MySQL Workbench ya da phpMyAdmin'de betikleri sırayla çalıştırın:
 
-```bash
-dotnet run --project Bulbi.UI
-```
+1. `database/00_veritabani.sql`: veritabanını oluşturur. Size hazır, boş bir veritabanı verildiyse bu adımı atlayıp o veritabanını seçin.
+2. `database/01_tablolar.sql`: tabloları oluşturur.
+3. `database/02_ornek_veri.sql`: hesapları ve örnek kayıtları yükler. Yalnızca bir kez çalıştırılır.
 
-### Giriş bilgileri
+### 2. Bağlantı ayarı
 
-| Hesap | Kullanıcı adı |
-|---|---|
-| Yönetici | `admin` |
-| Görevli | `gorevli` |
-
-Bu depo herkese açık olduğu için şifreler burada yazılmaz, proje sahibinden istenir.
-
-Kişiler, telefonlar ve kimlik numaraları **uydurmadır**. Gerçek kullanımdan önce iki şifre de *Ayarlar → Güvenlik* bölümünden değiştirilmelidir.
-
-## Veriler nerede duruyor?
-
-Program iki biçimde çalışır. MySQL'e bağlıyken ekranın sol altında "SQL modu" yazar. *Ayarlar → Hakkında* bölümündeki "Veri" satırı da hangisinin çalıştığını gösterir.
-
-| | Demo modu | MySQL modu |
-|---|---|---|
-| Ne zaman? | `appsettings.json` yoksa ya da `Sunucu` boşsa | `appsettings.json` doluysa |
-| Veri nerede? | Bellekteki `static List<KayipEsya>` listesinde | Sunucudaki veritabanında |
-| Program kapanınca | Kayıtlar silinir, açılışta 36 örnek eşya yeniden yüklenir | Kayıtlar kalır |
-
-### Ayar dosyasını doldurma
-
-1. `Bulbi.UI` klasöründeki `appsettings.example.json` dosyasını kopyalayın, kopyanın adını **`appsettings.json`** yapın.
-2. Derste verilen bilgileri yazın:
+`Bulbi.UI` klasöründeki `appsettings.example.json` dosyasını kopyalayın, kopyanın adını `appsettings.json` yapın ve kendi bilgilerinizi yazın:
 
 ```json
 {
@@ -90,38 +35,34 @@ Program iki biçimde çalışır. MySQL'e bağlıyken ekranın sol altında "SQL
 }
 ```
 
-3. MySQL Workbench ya da phpMyAdmin'de **boş** veritabanını seçip sırayla `database/01_tablolar.sql` ve `database/02_ornek_veri.sql` betiklerini çalıştırın. Kendi bilgisayarınızda veritabanı yoksa önce `database/00_veritabani.sql` çalıştırılır.
-4. Programı yeniden başlatın.
+Sunucuyu tanıyorsanız (kendi bilgisayarınız ya da dersin sunucusu) `SertifikayaGuven` değerini `true` yapın. `appsettings.json` GitHub'a gönderilmez.
+Bu dosya yoksa program veritabanı olmadan, örnek kayıtlarla açılır; kapatılınca yapılan değişiklikler silinir.
 
-`appsettings.json` dosyası `.gitignore` içindedir, GitHub'a gitmez. Ayrıntılar: [MYSQL_KURULUM.md](MYSQL_KURULUM.md)
+### 3. Programı çalıştırma
 
-## Kısa kullanım tarifi
+1. Visual Studio 2026'yı **".NET masaüstü geliştirme"** iş yüküyle kurun.
+2. `Bulbi.sln` dosyasını açın. Gerekli paketler ilk derlemede kendiliğinden iner.
+3. **Bulbi.UI** projesine sağ tıklayıp **Set as Startup Project** deyin.
+4. **F5** ile çalıştırın. MySQL'e bağlandığında ekranın sol altında "SQL modu" yazar.
 
-1. **Eşya Ekle** (Ctrl+N): STANDART ya da DEĞERLİ kartını seçin, ad ve bulunduğu yeri yazın, isterseniz fotoğraf ve bölme seçip kaydedin.
-2. **Kayıp Bildir**: Eşyasını arayan kişinin bilgilerini girin. Benzer bir eşya varsa program haber verir.
-3. **Eşleşmeler**: İki kaydı yan yana karşılaştırın. Puan yalnızca yardımcıdır, teslim kararını görevli verir.
-4. **Teslim Et**: Teslim alan kişinin bilgilerini yazıp onaylayın. Bölme kendiliğinden boşalır, PDF tutanak alınabilir.
-5. **Raporlar**: Tarih aralığı seçip PDF veya Excel alın.
+## Kullanım
 
-| Kısayol | Görevi | Kısayol | Görevi |
-|---|---|---|---|
-| Ctrl+N | Yeni eşya | Ctrl+E | Excel'e aktar |
-| Ctrl+F | Ara | Ctrl+L | Ekranı kilitle |
-| Ctrl+S | Kaydet | F5 | Yenile |
-| Ctrl+P | Yazdır | Esc / Enter | Pencereyi kapat / onayla |
+| Hesap | Kullanıcı adı | Yapabildikleri |
+|---|---|---|
+| Görevli | `gorevli` | Eşya kaydeder, arar, bölmeye yerleştirir, teslim eder, rapor alır |
+| Yönetici | `admin` | Bunlara ek olarak eşya siler ve geri yükler; kategori, konum, dolap ve kurum ayarlarını değiştirir |
 
-## Özellikler
+Depo herkese açık olduğu için şifreler burada yazmaz, proje sahibinden istenir.
 
-- Eşya kaydı, fotoğraf (dosya, sürükle-bırak, kamera), fotoğraftan renk önerisi
-- Türkçe harf ve büyük-küçük harf ayırmayan arama, filtreler, liste ve kart görünümü
-- Kayıp bildirimi ve 100 puanlık açıklanabilir eşleştirme
-- Dolap ve bölme yönetimi, boş bölme önerisi, eşya taşıma
-- Teslim geçmişi, işlem geçmişi, geri dönüşüm kutusu
-- PDF teslim tutanağı, PDF ve Excel raporu, yazdırma
-- Bekleme süresi ve dolan depo uyarıları
-- Açık ve koyu tema, 5 vurgu rengi, otomatik ekran kilidi, kişisel bilgilerin yıldızlanması
+1. **Eşya Ekle:** STANDART ya da DEĞERLİ kartını seçin, eşyanın adını ve bulunduğu yeri yazıp kaydedin.
+2. **Kayıp Bildir:** Eşyasını arayan kişinin bilgilerini girin. Benzer bir eşya varsa program haber verir.
+3. **Eşleşmeler:** İki kaydı yan yana karşılaştırın. Teslim kararını görevli verir.
+4. **Teslim Et:** Teslim alan kişinin bilgilerini yazıp onaylayın. Değerli eşyada Öğrenci No veya T.C. Kimlik No zorunludur.
+5. **Raporlar:** Tarih aralığı seçip PDF veya Excel alın.
+
+Programdaki kişiler, telefonlar ve kimlik numaraları uydurmadır.
 
 ## Rapor ve video
 
 - [Proje raporu](docs/Proje_Raporu.pdf)
-- [Tanıtım videosu](docs/Proje_Tanitim.mp4) (anlatım sesi bilgisayarla üretilmiştir)
+- [Tanıtım videosu](docs/Proje_Tanitim.mp4) (anlatım sesi bilgisayarla üretilmiştir: Supertonic 3, OpenRAIL-M; sherpa-onnx, Apache-2.0)

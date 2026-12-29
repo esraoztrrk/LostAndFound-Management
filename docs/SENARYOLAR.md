@@ -127,7 +127,7 @@
 ## Birim testleri
 
 29.12.2026, Windows 10 ve MySQL 8.4.13 ile: **62 başarılı, 0 başarısız, 0 atlandı.**  
-Veritabanı tanımlanmadan çalıştırılırsa 54 test geçer, gerçek MySQL isteyen 8 test atlanır. Çalıştırma yolu: [MYSQL_KURULUM.md](../MYSQL_KURULUM.md)
+Veritabanı tanımlanmadan çalıştırılırsa 54 test geçer, gerçek MySQL isteyen 8 test atlanır. Çalıştırma: `dotnet test Bulbi.sln`. MySQL testleri için **boş** bir deneme veritabanının bağlantı metni `BULBI_SQL` ortam değişkenine yazılır.
 
 ## MySQL'de ret sonrası denetim
 
