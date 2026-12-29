@@ -63,7 +63,7 @@ Ayar dosyası yoksa ya da `Sunucu` boşsa program demo modunda açılır. Bu yü
 | `Kullanicilar` | İki hesap (şifre özeti) | |
 | `KurumAyarlari` | Tek satırlık ayarlar | |
 
-Şema: [docs/SINIF_VE_VERI_MODELI.md](docs/SINIF_VE_VERI_MODELI.md)
+Şema: [Proje raporu](docs/Proje_Raporu.pdf), 5. bölüm
 
 ### Kurallar veritabanında da var
 

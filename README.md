@@ -121,43 +121,7 @@ Program iki biçimde çalışır. MySQL'e bağlıyken ekranın sol altında "SQL
 - Bekleme süresi ve dolan depo uyarıları
 - Açık ve koyu tema, 5 vurgu rengi, otomatik ekran kilidi, kişisel bilgilerin yıldızlanması
 
-## Proje yapısı
+## Rapor ve video
 
-```
-Bulbi.sln
-├── Bulbi.Entities   Sınıflar: KayipEsya, DegerliEsya, StandartEsya ... (hiçbir katmanı tanımaz)
-├── Bulbi.DAL        Veri katmanı: IEsyaDeposu, SahteEsyaDeposu (bellek), Sql/SqlEsyaDeposu
-├── Bulbi.BLL        İş kuralları: EsyaServisi, EslestirmeServisi, DepoServisi ...
-├── Bulbi.UI         Windows Forms ekranları (başlangıç projesi)
-├── Bulbi.Tests      Birim testleri
-├── database         SQL betikleri
-├── docs             Kapsam, şemalar, senaryolar, bilinen eksikler, kaynaklar
-```
-
-## Testler
-
-```bash
-dotnet test Bulbi.sln
-```
-
-8 test gerçek bir MySQL ister ve sunucu tanımlı değilse **atlanır**. Çalıştırma yolu: [MYSQL_KURULUM.md](MYSQL_KURULUM.md)
-
-## Belgeler
-
-| Belge | İçerik |
-|---|---|
-| [docs/Proje_Raporu.pdf](docs/Proje_Raporu.pdf) | Proje raporu |
-| [docs/Proje_Tanitim.mp4](docs/Proje_Tanitim.mp4) | Tanıtım videosu. Anlatım sesi bilgisayarla üretilmiştir |
-| [TEKNIK_ACIKLAMA.md](TEKNIK_ACIKLAMA.md) | Nesne yönelimli programlama konuları projede nerede? |
-| [SUNUM_VE_SORULAR.md](SUNUM_VE_SORULAR.md) | Sunum metni ve 36 soru-cevap |
-| [MYSQL_KURULUM.md](MYSQL_KURULUM.md) | MySQL kurulumu ve bağlantı |
-| [docs/KAPSAM.md](docs/KAPSAM.md) | Yapılanlar ve kapsam dışı kalanlar |
-| [docs/SINIF_VE_VERI_MODELI.md](docs/SINIF_VE_VERI_MODELI.md) | Sınıf ve tablo şemaları |
-| [docs/SENARYOLAR.md](docs/SENARYOLAR.md) | Kullanım senaryoları ve sonuçları |
-| [docs/BILINEN_EKSIKLER.md](docs/BILINEN_EKSIKLER.md) | Bilinen eksikler ve denenmeyenler |
-| [docs/KAYNAKLAR.md](docs/KAYNAKLAR.md) | Kaynaklar ve lisanslar |
-
-## Bağlantılar
-
-- Proje panosu: [LostAndFound - Görev Takip Panosu](https://github.com/users/esraoztrrk/projects/2)
-- Son çalışan sürüm: *(etiket ve commit numarası buraya yazılacak)*
+- [Proje raporu](docs/Proje_Raporu.pdf)
+- [Tanıtım videosu](docs/Proje_Tanitim.mp4) (anlatım sesi bilgisayarla üretilmiştir)
