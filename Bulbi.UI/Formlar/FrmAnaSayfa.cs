@@ -38,7 +38,7 @@ public partial class FrmAnaSayfa : ModernForm, IAnaPencere, IMessageFilter
 
         pnlKisi.Goster(servisler.Oturum.Aktif!.KullaniciAdi, servisler.Oturum.Aktif.RolAdi);
         lblDurum.Text = servisler.SqlKullaniliyor
-            ? "SQL modu • Veriler bölüm sunucusundaki veritabanında saklanır."
+            ? "SQL modu • Veriler MySQL veritabanında saklanır."
             : "BULBİ • Kayıp Eşya Yönetim Sistemi";
 
         var ipucu = new ToolTip();
