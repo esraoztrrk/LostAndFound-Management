@@ -146,6 +146,8 @@ dotnet test Bulbi.sln
 
 | Belge | İçerik |
 |---|---|
+| [docs/Proje_Raporu.pdf](docs/Proje_Raporu.pdf) | Proje raporu |
+| [docs/Proje_Tanitim.mp4](docs/Proje_Tanitim.mp4) | Tanıtım videosu. Anlatım sesi bilgisayarla üretilmiştir |
 | [TEKNIK_ACIKLAMA.md](TEKNIK_ACIKLAMA.md) | Nesne yönelimli programlama konuları projede nerede? |
 | [SUNUM_VE_SORULAR.md](SUNUM_VE_SORULAR.md) | Sunum metni ve 36 soru-cevap |
 | [MYSQL_KURULUM.md](MYSQL_KURULUM.md) | MySQL kurulumu ve bağlantı |
@@ -154,7 +156,6 @@ dotnet test Bulbi.sln
 | [docs/SENARYOLAR.md](docs/SENARYOLAR.md) | Kullanım senaryoları ve sonuçları |
 | [docs/BILINEN_EKSIKLER.md](docs/BILINEN_EKSIKLER.md) | Bilinen eksikler ve denenmeyenler |
 | [docs/KAYNAKLAR.md](docs/KAYNAKLAR.md) | Kaynaklar ve lisanslar |
-| [docs/GITHUB_ADIMLARI.md](docs/GITHUB_ADIMLARI.md) | GitHub'a yükleme adımları |
 
 ## Bağlantılar
 

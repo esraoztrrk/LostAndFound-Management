@@ -19,6 +19,14 @@
 | İkonlar | Material Design Icons 7.4.47 (Pictogrammers), Apache-2.0. Ayrıntı: `Bulbi.UI/Resources/IKON_LISANSI.txt` |
 | BULBİ logosu | Öğrencinin verdiği görsel; yalnızca arkasındaki beyaz alan saydamlaştırıldı |
 
+## Tanıtım videosu
+
+| Parça | Kaynağı |
+|---|---|
+| Anlatım sesi | Bilgisayarla üretilmiş ses. Supertonic 3 (Supertone), OpenRAIL-M lisansı: <https://huggingface.co/Supertone/supertonic-3> |
+| Ses motoru | sherpa-onnx 2.0.4, Apache-2.0 |
+| Görüntü ve ses birleştirme | FFmpeg |
+
 ## Başvurulan belgeler
 
 - Dersin proje duyurusu: konu, iş kuralları ve istenen özellikler
