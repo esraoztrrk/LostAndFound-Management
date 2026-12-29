@@ -8,7 +8,7 @@ Bu liste, projenin neyi **yapmadığını** ya da neyin **henüz denenmediğini*
 |---|---|---|
 | Gerçek Windows bilgisayar | Program Windows için derlendi, ekranları Mac'te Wine ortamında denendi | Teslimden önce bir Windows bilgisayarda açıp baştan sona denenmeli |
 | Visual Studio tasarım ekranı | Designer dosyaları derleniyor, Visual Studio'da açılıp bakılmadı | Birkaç formu tasarım görünümünde açıp kontrol edin |
-| SQL Server | Betiklerin ve sorguların yazımı denetlendi, gerçek sunucuda çalıştırılmadı | [SQL_SERVER_GECIS.md](../SQL_SERVER_GECIS.md) içindeki denetim listesini uygulayın |
+| Laboratuvar MySQL sunucusu | Betikler ve testler kendi bilgisayarımdaki MySQL 8.4.13 ile çalıştırıldı, laboratuvar sunucusunda henüz denenmedi | [MYSQL_KURULUM.md](../MYSQL_KURULUM.md) içindeki denetim listesini uygulayın |
 | Kamera | Kamera olmayan bilgisayardaki uyarı görüldü, gerçek kamerayla fotoğraf çekilmedi | Kameralı bir bilgisayarda *Eşya Ekle → Kamera* deneyin |
 | Yazıcı | Önizleme görüldü, kâğıda baskı alınmadı | *Yazdır* düğmesini "Microsoft Print to PDF" ile deneyebilirsiniz |
 
@@ -27,5 +27,5 @@ Bu liste, projenin neyi **yapmadığını** ya da neyin **henüz denenmediğini*
 
 - [ ] GitHub deposu, issue'lar, pano ve etiket ([GITHUB_ADIMLARI.md](GITHUB_ADIMLARI.md))
 - [ ] Bölüm sunucusuna bağlanma
-- [ ] [SENARYOLAR.md](SENARYOLAR.md) içindeki "SQL Server sonucu" satırları
+- [ ] [SENARYOLAR.md](SENARYOLAR.md) içindeki "MySQL sonucu" satırları
 - [ ] README sonundaki pano ve sürüm bağlantıları

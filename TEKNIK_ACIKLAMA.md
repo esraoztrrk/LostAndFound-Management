@@ -209,7 +209,7 @@ Bu sözleşmeyi iki sınıf uygular:
 | Sınıf | Veriyi nerede tutar? |
 |---|---|
 | `SahteEsyaDeposu` | Bellekteki `static List` |
-| `SqlEsyaDeposu` | SQL Server'daki `Esyalar` tablosu |
+| `SqlEsyaDeposu` | MySQL'deki `Esyalar` tablosu |
 
 `EsyaServisi` hangisinin çalıştığını bilmez. Soyutlama budur: gereksiz ayrıntıyı gizlemek.
 

@@ -41,7 +41,7 @@ internal static class Program
     }
 
     /// <summary>
-    /// Ayar dosyası doluysa SQL Server'ı, değilse bellekteki sahte depoları kullanır.
+    /// Ayar dosyası doluysa MySQL'i, değilse bellekteki sahte depoları kullanır.
     /// Programın geri kalanı hangisinin seçildiğini bilmez.
     /// </summary>
     private static Servisler ServisleriKur()

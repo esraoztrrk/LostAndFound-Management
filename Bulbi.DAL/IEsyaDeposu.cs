@@ -6,7 +6,7 @@ namespace Bulbi.DAL;
 /// SOYUTLAMA (abstraction): Eşya deposunun NE yapabildiğini söyler, NASIL yaptığını söylemez.
 ///
 /// interface bir sözleşmedir. İş katmanı yalnızca bu sözleşmeyi tanır; verinin bir listede mi
-/// yoksa SQL Server'da mı durduğunu bilmez. SQL Server geldiğinde SqlEsyaDeposu adında yeni bir
+/// yoksa MySQL'de mi durduğunu bilmez. MySQL geldiğinde SqlEsyaDeposu adında yeni bir
 /// sınıf aynı sözleşmeyi uygular ve programın geri kalanı değişmeden çalışır.
 /// </summary>
 public interface IEsyaDeposu

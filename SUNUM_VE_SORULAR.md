@@ -3,9 +3,9 @@
 ## Sunumdan önce hazırlık
 
 - [ ] Programı bir kez açıp kapatın, açıldığından emin olun.
-- [ ] `SunumGorselleri/siyah-kulaklik.jpg` dosyasının yerini bilin.
+- [ ] Fotoğraf eklemeyi göstermek için bir eşya fotoğrafı hazırlayın.
 - [ ] Demo modunda kapatınca kayıtların silineceğini unutmayın, sunum boyunca programı kapatmayın.
-- [ ] Giriş: `admin` / `Bulbi123!`
+- [ ] `admin` hesabının şifresini hazır bulundurun, ekranda göstermeyin.
 
 ---
 
@@ -37,7 +37,7 @@
 |---|---|---|
 | 1 | Giriş yapın | "Şifre düz yazı olarak saklanmıyor, özeti saklanıyor." |
 | 2 | **Kayıp Bildir**: Siyah JBL kulaklık, Elektronik, JBL, Siyah, bir yer seçip kaydedin | "Bir öğrenci kulaklığını kaybettiğini söyledi." |
-| 3 | **Eşya Ekle**: DEĞERLİ EŞYA kartını seçin. Aynı bilgileri ve aynı yeri girin, `siyah-kulaklik.jpg` fotoğrafını ekleyin, boş bölme seçip kaydedin | "Program fotoğraftan rengi kendisi önerdi." |
+| 3 | **Eşya Ekle**: DEĞERLİ EŞYA kartını seçin. Aynı bilgileri ve aynı yeri girin, hazırladığınız kulaklık fotoğrafını ekleyin, boş bölme seçip kaydedin | "Program fotoğraftan rengi kendisi önerdi." |
 | 4 | Çıkan eşleşme bildirimini açın | "İki kayıt yedi ölçüte göre karşılaştırıldı. Puan yalnızca yardımcıdır, kararı görevli verir." |
 | 5 | **Teslim İşlemine Geç**: yalnızca ad soyad yazıp teslim etmeyi deneyin | "Kural 2: Değerli eşyada numara zorunlu. Reddetti." |
 | 6 | Öğrenci numarası yazıp teslim edin | "Şimdi kabul etti ve bölme boşaldı." |
@@ -49,11 +49,11 @@
 
 ### Kapanış (1 dakika)
 
-> Kuralları birim testleriyle de denetledim. Program şu an demo modunda bellekte çalışıyor. `IEsyaDeposu` arayüzü sayesinde ayar dosyası doldurulunca SQL Server'a geçiyor ve formlarda hiçbir satır değişmiyor.
+> Kuralları birim testleriyle de denetledim. Program şu an demo modunda bellekte çalışıyor. `IEsyaDeposu` arayüzü sayesinde ayar dosyası doldurulunca MySQL'e geçiyor ve formlarda hiçbir satır değişmiyor.
 >
 > Dinlediğiniz için teşekkür ederim, sorularınızı alabilirim.
 
-*(SQL Server bağlantısı yapıldıysa ikinci cümleyi "Veriler bölüm sunucusundaki veritabanında duruyor" diye değiştirin.)*
+*(MySQL bağlantısı yapıldıysa ikinci cümleyi "Veriler bölüm sunucusundaki veritabanında duruyor" diye değiştirin.)*
 
 ---
 
@@ -117,7 +117,7 @@ Veritabanı bilgileri verilene kadar kayıtları tutmak için. `static` olduğu 
 **18. Program kapanınca veriler neden siliniyor?**  
 Demo modunda kayıtlar bellekte (RAM) duruyor, program kapanınca bellek boşalıyor. SQL modunda veriler sunucuda kalıyor.
 
-**19. SQL Server gelince ne değişecek?**  
+**19. MySQL'e geçince ne değişecek?**  
 Kodda hiçbir şey. İki betiği çalıştırıp `appsettings.json` dosyasını dolduruyorum. `Program.cs` dosyanın dolu olduğunu görüp `SqlEsyaDeposu` ile başlıyor.
 
 **20. Dependency Injection nedir?**  
@@ -171,7 +171,7 @@ Fotoğrafın kenarlarından başlayıp arka planı ayırıyor, kalan noktalarda 
 Görevli kaydeder, arar, teslim eder. Silme, geri yükleme, kategori, konum, dolap ve kurum ayarları yöneticiye ait. Düğmeyi gizlemekle kalmadım, iş katmanında da denetledim.
 
 **36. Projede yapay zekâdan yararlandın mı?**  
-*(Kendi cümlenizle ve dürüstçe cevaplayın.)* Evet, kodlama ve belgelerde yapay zekâ yardımı aldım, bunu kaynaklar bölümüne yazdım. Kodun nasıl çalıştığını çalıştım, istediğiniz bölümü açıklayabilirim.
+*(Kendi cümlenizle ve dürüstçe cevaplayın.)* Evet, kodlama ve belgelerde yapay zekâ yardımı aldım. Kodun nasıl çalıştığını çalıştım, istediğiniz bölümü açıklayabilirim.
 
 ---
 

@@ -1,5 +1,5 @@
 using Bulbi.Entities;
-using Microsoft.Data.SqlClient;
+using MySqlConnector;
 using static Bulbi.DAL.SqlVeritabani;
 
 namespace Bulbi.DAL;
@@ -10,32 +10,32 @@ namespace Bulbi.DAL;
 public class SqlKategoriDeposu(SqlVeritabani veritabani) : SqlKayitDeposu<Kategori>(veritabani)
 {
     protected internal override string Tablo => "Kategoriler";
-    protected internal override SqlParameter[] Sutunlar(Kategori k) => [Parametre("Ad", k.Ad)];
-    protected override Kategori Cevir(SqlDataReader o) => new() { Id = o.Sayi("Id"), Ad = o.Yazi("Ad") };
+    protected internal override MySqlParameter[] Sutunlar(Kategori k) => [Parametre("Ad", k.Ad)];
+    protected override Kategori Cevir(MySqlDataReader o) => new() { Id = o.Sayi("Id"), Ad = o.Yazi("Ad") };
 }
 
 public class SqlKonumDeposu(SqlVeritabani veritabani) : SqlKayitDeposu<Konum>(veritabani)
 {
     protected internal override string Tablo => "Konumlar";
-    protected internal override SqlParameter[] Sutunlar(Konum k) => [Parametre("Ad", k.Ad)];
-    protected override Konum Cevir(SqlDataReader o) => new() { Id = o.Sayi("Id"), Ad = o.Yazi("Ad") };
+    protected internal override MySqlParameter[] Sutunlar(Konum k) => [Parametre("Ad", k.Ad)];
+    protected override Konum Cevir(MySqlDataReader o) => new() { Id = o.Sayi("Id"), Ad = o.Yazi("Ad") };
 }
 
 public class SqlBolmeDeposu(SqlVeritabani veritabani) : SqlKayitDeposu<DepoBolmesi>(veritabani)
 {
     protected internal override string Tablo => "DepoBolmeleri";
-    protected internal override SqlParameter[] Sutunlar(DepoBolmesi b) => [Parametre("Dolap", b.Dolap), Parametre("No", b.No)];
-    protected override DepoBolmesi Cevir(SqlDataReader o) => new() { Id = o.Sayi("Id"), Dolap = o.Yazi("Dolap"), No = o.Sayi("No") };
+    protected internal override MySqlParameter[] Sutunlar(DepoBolmesi b) => [Parametre("Dolap", b.Dolap), Parametre("No", b.No)];
+    protected override DepoBolmesi Cevir(MySqlDataReader o) => new() { Id = o.Sayi("Id"), Dolap = o.Yazi("Dolap"), No = o.Sayi("No") };
 }
 
 public class SqlIslemDeposu(SqlVeritabani veritabani) : SqlKayitDeposu<IslemKaydi>(veritabani)
 {
     protected internal override string Tablo => "IslemKayitlari";
 
-    protected internal override SqlParameter[] Sutunlar(IslemKaydi k) =>
+    protected internal override MySqlParameter[] Sutunlar(IslemKaydi k) =>
         [Parametre("Tarih", k.Tarih), Parametre("Tur", (int)k.Tur), Parametre("Aciklama", k.Aciklama), Parametre("EsyaId", k.EsyaId)];
 
-    protected override IslemKaydi Cevir(SqlDataReader o) => new()
+    protected override IslemKaydi Cevir(MySqlDataReader o) => new()
     {
         Id = o.Sayi("Id"), Tarih = o.Tarih("Tarih"), Tur = (IslemTuru)o.Sayi("Tur"),
         Aciklama = o.Yazi("Aciklama"), EsyaId = o.SayiVeyaNull("EsyaId")
@@ -46,14 +46,14 @@ public class SqlBildirimDeposu(SqlVeritabani veritabani) : SqlKayitDeposu<Bildir
 {
     protected internal override string Tablo => "Bildirimler";
 
-    protected internal override SqlParameter[] Sutunlar(Bildirim b) =>
+    protected internal override MySqlParameter[] Sutunlar(Bildirim b) =>
     [
         Parametre("Tarih", b.Tarih), Parametre("Tur", (int)b.Tur), Parametre("Baslik", b.Baslik), Parametre("Mesaj", b.Mesaj),
         Parametre("Okundu", b.Okundu), Parametre("EsyaId", b.EsyaId), Parametre("KayipBildirimiId", b.KayipBildirimiId),
         Parametre("Anahtar", b.Anahtar)
     ];
 
-    protected override Bildirim Cevir(SqlDataReader o) => new()
+    protected override Bildirim Cevir(MySqlDataReader o) => new()
     {
         Id = o.Sayi("Id"), Tarih = o.Tarih("Tarih"), Tur = (BildirimTuru)o.Sayi("Tur"), Baslik = o.Yazi("Baslik"),
         Mesaj = o.Yazi("Mesaj"), Okundu = o.Mantiksal("Okundu"), EsyaId = o.SayiVeyaNull("EsyaId"),
@@ -65,10 +65,10 @@ public class SqlRedDeposu(SqlVeritabani veritabani) : SqlKayitDeposu<ReddedilenE
 {
     protected internal override string Tablo => "ReddedilenEslesmeler";
 
-    protected internal override SqlParameter[] Sutunlar(ReddedilenEslesme r) =>
+    protected internal override MySqlParameter[] Sutunlar(ReddedilenEslesme r) =>
         [Parametre("KayipBildirimiId", r.KayipBildirimiId), Parametre("EsyaId", r.EsyaId)];
 
-    protected override ReddedilenEslesme Cevir(SqlDataReader o) =>
+    protected override ReddedilenEslesme Cevir(MySqlDataReader o) =>
         new() { Id = o.Sayi("Id"), KayipBildirimiId = o.Sayi("KayipBildirimiId"), EsyaId = o.Sayi("EsyaId") };
 }
 
@@ -79,24 +79,24 @@ public class SqlKayipBildirimiDeposu(SqlVeritabani veritabani) : SqlKayitDeposu<
     // Bildirimde kategori ve konum boş bırakılabilir, bu yüzden LEFT JOIN.
     protected internal override string SecSql => """
         SELECT t.*, k.Ad AS Kategori, y.Ad AS Konum
-        FROM dbo.KayipBildirimleri t
-        LEFT JOIN dbo.Kategoriler k ON k.Id = t.KategoriId
-        LEFT JOIN dbo.Konumlar y ON y.Id = t.KonumId
+        FROM KayipBildirimleri t
+        LEFT JOIN Kategoriler k ON k.Id = t.KategoriId
+        LEFT JOIN Konumlar y ON y.Id = t.KonumId
         """;
 
-    protected internal override SqlParameter[] Sutunlar(KayipBildirimi b) =>
+    protected internal override MySqlParameter[] Sutunlar(KayipBildirimi b) =>
     [
         Parametre("BildirimNo", b.BildirimNo), Parametre("BildirenAdSoyad", b.BildirenAdSoyad), Parametre("Telefon", b.Telefon),
         Parametre("Eposta", b.Eposta), Parametre("EsyaAdi", b.EsyaAdi),
-        Parametre("KategoriId", IdBul("SELECT Id FROM dbo.Kategoriler WHERE Ad = @Ad", b.Kategori)),
+        Parametre("KategoriId", IdBul("SELECT Id FROM Kategoriler WHERE Ad = @Ad", b.Kategori)),
         Parametre("Marka", b.Marka), Parametre("Model", b.Model), Parametre("Renk", b.Renk),
-        Parametre("KonumId", IdBul("SELECT Id FROM dbo.Konumlar WHERE Ad = @Ad", b.Konum)),
+        Parametre("KonumId", IdBul("SELECT Id FROM Konumlar WHERE Ad = @Ad", b.Konum)),
         Parametre("KaybolmaTarihi", b.KaybolmaTarihi), Parametre("AyirtEdiciOzellikler", b.AyirtEdiciOzellikler),
         Parametre("Aciklama", b.Aciklama), ResimParametresi("Fotograf", b.Fotograf), Parametre("KayitTarihi", b.KayitTarihi),
         Parametre("Kapali", b.Kapali), Parametre("KapanmaTarihi", b.KapanmaTarihi), Parametre("KapanmaNedeni", b.KapanmaNedeni)
     ];
 
-    protected override KayipBildirimi Cevir(SqlDataReader o)
+    protected override KayipBildirimi Cevir(MySqlDataReader o)
     {
         var bildirim = new KayipBildirimi
         {
@@ -124,7 +124,7 @@ public class SqlSilinenEsyaDeposu(SqlVeritabani veritabani, SqlEsyaDeposu esyala
 
     protected internal override string Tablo => "SilinenEsyalar";
 
-    protected internal override SqlParameter[] Sutunlar(SilinenEsya s) =>
+    protected internal override MySqlParameter[] Sutunlar(SilinenEsya s) =>
         [Parametre("EsyaId", s.Esya.Id), Parametre("SilinmeTarihi", s.SilinmeTarihi), Parametre("EskiBolmeKodu", s.EskiBolmeKodu)];
 
     public override List<SilinenEsya> TumunuGetir()
@@ -135,7 +135,7 @@ public class SqlSilinenEsyaDeposu(SqlVeritabani veritabani, SqlEsyaDeposu esyala
 
     public override SilinenEsya? IdIleGetir(int id) => TumunuGetir().FirstOrDefault(s => s.Id == id);
 
-    protected override SilinenEsya Cevir(SqlDataReader o) => new()
+    protected override SilinenEsya Cevir(MySqlDataReader o) => new()
     {
         Id = o.Sayi("Id"), Esya = _silinmisler[o.Sayi("EsyaId")],
         SilinmeTarihi = o.Tarih("SilinmeTarihi"), EskiBolmeKodu = o.YaziVeyaNull("EskiBolmeKodu")
@@ -145,10 +145,10 @@ public class SqlSilinenEsyaDeposu(SqlVeritabani veritabani, SqlEsyaDeposu esyala
 /// <summary>Kurum ayarları tabloda tek satırdır (Id = 1).</summary>
 public class SqlAyarDeposu(SqlVeritabani veritabani) : IAyarDeposu
 {
-    internal const string SecSql = "SELECT * FROM dbo.KurumAyarlari WHERE Id = 1";
+    internal const string SecSql = "SELECT * FROM KurumAyarlari WHERE Id = 1";
 
     internal const string KaydetSql = """
-        UPDATE dbo.KurumAyarlari SET
+        UPDATE KurumAyarlari SET
             KurumAdi = @KurumAdi, Adres = @Adres, Telefon = @Telefon, GorevliAdi = @GorevliAdi, Logo = @Logo,
             SaklamaSuresiGun = @SaklamaSuresiGun, IlkUyariGun = @IlkUyariGun, IkinciUyariGun = @IkinciUyariGun,
             OtomatikKilitDakika = @OtomatikKilitDakika, KisiselBilgileriMaskele = @KisiselBilgileriMaskele
@@ -179,8 +179,8 @@ public class SqlAyarDeposu(SqlVeritabani veritabani) : IAyarDeposu
 /// <summary>Giriş hesapları. Tabloda şifre yoktur, yalnızca tuz ve özet vardır.</summary>
 public class SqlKullaniciDeposu(SqlVeritabani veritabani) : IKullaniciDeposu
 {
-    internal const string SecSql = "SELECT KullaniciAdi, Rol, Tuz, SifreOzeti FROM dbo.Kullanicilar WHERE KullaniciAdi = @KullaniciAdi";
-    internal const string GuncelleSql = "UPDATE dbo.Kullanicilar SET Tuz = @Tuz, SifreOzeti = @SifreOzeti WHERE KullaniciAdi = @KullaniciAdi";
+    internal const string SecSql = "SELECT KullaniciAdi, Rol, Tuz, SifreOzeti FROM Kullanicilar WHERE KullaniciAdi = @KullaniciAdi";
+    internal const string GuncelleSql = "UPDATE Kullanicilar SET Tuz = @Tuz, SifreOzeti = @SifreOzeti WHERE KullaniciAdi = @KullaniciAdi";
 
     public Kullanici? AdIleGetir(string kullaniciAdi) => veritabani.Oku(SecSql, o => new Kullanici
     {

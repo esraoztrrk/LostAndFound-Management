@@ -6,7 +6,7 @@ namespace Bulbi.BLL;
 /// Birkaç kaydı "ya hepsi ya hiçbiri" kuralıyla yazar. Buna TRANSACTION denir.
 ///
 /// Örnek: Teslimde eşyanın durumu değişir, bölmesi boşalır ve geçmişe satır yazılır. Tam ortada ağ koparsa
-/// SQL Server yapılanların hepsini geri alır, yarım kalmış bir teslim oluşmaz.
+/// MySQL yapılanların hepsini geri alır, yarım kalmış bir teslim oluşmaz.
 /// Demo modunda (bellekteki listede) bir etkisi yoktur, zararı da yoktur.
 /// </summary>
 internal static class TekIslem

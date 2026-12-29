@@ -27,7 +27,7 @@ public class Servisler
     public PdfServisi Pdf { get; } = new();
     public ExcelServisi Excel { get; } = new();
 
-    /// <summary>true ise veriler SQL Server'da, false ise bellekteki static List'lerde durur.</summary>
+    /// <summary>true ise veriler MySQL'de, false ise bellekteki static List'lerde durur.</summary>
     public bool SqlKullaniliyor { get; private init; }
 
     /// <summary>Teslim tutanağına yazılacak görevli bilgisi. Örnek: Danışma Birimi (Görevli)</summary>
@@ -54,7 +54,7 @@ public class Servisler
             new SahteAyarDeposu(), new SahteKullaniciDeposu());
     }
 
-    /// <summary>Aynı servisleri bu kez SQL Server depolarıyla kurar. Değişen tek yer burasıdır.</summary>
+    /// <summary>Aynı servisleri bu kez MySQL depolarıyla kurar. Değişen tek yer burasıdır.</summary>
     public static Servisler SqlModu(string baglantiMetni)
     {
         var veritabani = new SqlVeritabani(baglantiMetni);

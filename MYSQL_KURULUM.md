@@ -1,24 +1,26 @@
-# SQL Server'a Geçiş
+# MySQL Kurulumu ve Bağlantı
 
-SQL Server kodu **hazırdır**. Okulun sunucu bilgileri gelince kod yazmak gerekmez; iki betik çalıştırılır ve bir ayar dosyası doldurulur.
+Program MySQL'e iki yerde bağlanabilir: **kendi bilgisayarınıza** kurduğunuz MySQL'e ya da **laboratuvar sunucusuna**.
+İkisinde de kod değişmez; yalnızca `appsettings.json` dosyası değişir.
 
-> **Dürüst not:** SQL betikleri ve cümleleri Microsoft'un T-SQL çözümleyicisiyle **yazım** açısından denetlendi. Gerçek bir SQL Server üzerinde henüz **çalıştırılmadı**. Bölüm sunucusuna ilk bağlanışta aşağıdaki "Denetim listesi" uygulanmalıdır.
+> Laboratuvar sunucusunun adresi, kullanıcı adı ve şifresi bu belgeye **bilerek yazılmadı**, çünkü depo herkese açıktır.
+> Bu bilgiler dersin bağlantı rehberindedir. Kampüs dışından bağlanırken üniversitenin VPN'i açık olmalıdır.
 
-## Geçiş adımları
+## Adımlar
 
-1. SQL Server Management Studio'yu (SSMS) açıp size verilen sunucuya bağlanın.
-2. Size ayrılan **boş** veritabanını seçin.
-3. `database/01_tablolar.sql` dosyasını açıp **Execute** deyin. Tablolar oluşur.
-4. `database/02_ornek_veri.sql` dosyasını açıp **Execute** deyin. Hesaplar ve örnek kayıtlar yüklenir. Bu betik yalnızca **bir kez** çalıştırılır.
+1. MySQL Workbench ya da phpMyAdmin ile sunucuya bağlanın.
+2. **Boş** veritabanını seçin. Kendi bilgisayarınızda veritabanı yoksa önce `database/00_veritabani.sql` betiğini çalıştırın.
+3. `database/01_tablolar.sql` betiğini çalıştırın. Tablolar oluşur.
+4. `database/02_ornek_veri.sql` betiğini çalıştırın. Hesaplar ve örnek kayıtlar yüklenir. Bu betik yalnızca **bir kez** çalıştırılır.
 5. `Bulbi.UI/appsettings.example.json` dosyasını kopyalayın, adını `appsettings.json` yapın ve doldurun:
 
 | Alan | Ne yazılır? |
 |---|---|
-| `Sunucu` | Sunucu adresi (örnek biçim: `sunucu.okul.edu.tr` ya da `sunucu,1433`) |
+| `Sunucu` | Sunucu adresi (kendi bilgisayarınız için `127.0.0.1`) |
+| `Port` | Kapı numarası (değiştirilmediyse `3306`) |
 | `VeritabaniAdi` | Size verilen veritabanının adı |
-| `WindowsKimligi` | Okul Windows hesabıyla bağlanılıyorsa `true`, yoksa `false` |
-| `KullaniciAdi`, `Sifre` | `WindowsKimligi` `false` ise doldurulur |
-| `SertifikayaGuven` | Sunucu kendi sertifikasını kullanıyorsa ve sunucuyu tanıyorsanız `true` |
+| `KullaniciAdi`, `Sifre` | MySQL kullanıcınız |
+| `SertifikayaGuven` | Kendi bilgisayarınızda ve tanıdığınız laboratuvar sunucusunda `true` |
 
 6. Programı çalıştırın. Sol altta **"SQL modu"** yazmalıdır.
 
@@ -135,7 +137,7 @@ kapsam.Complete(); // "hepsi başarılı, kaydet"
 - [ ] Değerli eşya numarasız teslim edilmek istendi, reddedildi. Aşağıdaki sorguda `Durum` hâlâ `0`:
 
 ```sql
-SELECT KayitNo, Ad, Durum, TeslimAlanAdSoyad, TeslimTarihi FROM dbo.Esyalar WHERE KayitNo = N'BLB-2026-0001';
+SELECT KayitNo, Ad, Durum, TeslimAlanAdSoyad, TeslimTarihi FROM Esyalar WHERE KayitNo = 'BLB-2026-0001';
 ```
 
 - [ ] Numarayla teslim edildi, `Durum` `1` oldu
@@ -143,12 +145,12 @@ SELECT KayitNo, Ad, Durum, TeslimAlanAdSoyad, TeslimTarihi FROM dbo.Esyalar WHER
 
 ### Otomatik SQL testleri
 
-6 test gerçek sunucu ister. **Boş bir deneme veritabanı** açıp bağlantı metnini `BULBI_SQL` değişkenine yazın. Testler tabloları kendileri kurar, bu yüzden dolu veritabanında kullanmayın.
+8 test gerçek sunucu ister. **Boş bir deneme veritabanı** açıp bağlantı metnini `BULBI_SQL` değişkenine yazın. Testler tabloları kendileri kurar, bu yüzden dolu veritabanında kullanmayın.
 
 PowerShell:
 
 ```powershell
-$env:BULBI_SQL = "Server=SUNUCU;Database=DENEME_VERITABANI;Integrated Security=true;TrustServerCertificate=true"
+$env:BULBI_SQL = "Server=127.0.0.1;Port=3306;Database=DENEME_VERITABANI;User ID=KULLANICI;Password=SIFRE;UseXaTransactions=false"
 dotnet test Bulbi.Tests
 ```
 
@@ -156,7 +158,9 @@ dotnet test Bulbi.Tests
 
 | Mesaj | Çözüm |
 |---|---|
-| "Veritabanı sunucusuna ulaşılamadı" | Okul ağına ya da VPN'e bağlı mısınız? `Sunucu` doğru mu? |
+| "Veritabanı sunucusuna ulaşılamadı" | MySQL çalışıyor mu? `Sunucu` ve `Port` doğru mu? Laboratuvar sunucusu için VPN açık mı? |
+| "Sunucunun güvenlik sertifikası doğrulanamadı" | Sunucuyu tanıyorsanız `SertifikayaGuven` değerini `true` yapın |
+| "Veritabanı bulunamadı ya da bu kullanıcının izni yok" | `VeritabaniAdi` alanını kontrol edin |
 | "Veritabanı kullanıcı adı veya şifresi kabul edilmedi" | `KullaniciAdi` ve `Sifre` alanlarını kontrol edin |
 | "Veritabanında tablolar bulunamadı" | `01_tablolar.sql` çalıştırılmamış ya da yanlış veritabanı seçilmiş |
 | "Veritabanında giriş hesabı yok" | `02_ornek_veri.sql` çalıştırılmamış |

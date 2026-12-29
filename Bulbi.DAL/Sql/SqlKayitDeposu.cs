@@ -1,5 +1,5 @@
 using Bulbi.Entities;
-using Microsoft.Data.SqlClient;
+using MySqlConnector;
 using static Bulbi.DAL.SqlVeritabani;
 
 namespace Bulbi.DAL;
@@ -20,38 +20,39 @@ public abstract class SqlKayitDeposu<T> : IKayitDeposu<T> where T : class, IKayi
     protected internal abstract string Tablo { get; }
 
     /// <summary>Kaydın sütunları. Parametre adı (@Ad) ile sütun adı (Ad) her zaman aynıdır.</summary>
-    protected internal abstract SqlParameter[] Sutunlar(T kayit);
+    protected internal abstract MySqlParameter[] Sutunlar(T kayit);
 
-    protected abstract T Cevir(SqlDataReader okuyucu);
+    protected abstract T Cevir(MySqlDataReader okuyucu);
 
     /// <summary>Çoğu tabloda düz SELECT yeterlidir; JOIN gereken alt sınıf bunu değiştirir (virtual/override).</summary>
-    protected internal virtual string SecSql => $"SELECT t.* FROM dbo.{Tablo} t";
+    protected internal virtual string SecSql => $"SELECT t.* FROM {Tablo} t";
 
     // Sütun adları kodun içinden gelir, kullanıcıdan gelmez. Değerler ise hep parametredir.
-    internal string EkleSql(IEnumerable<SqlParameter> p) =>
-        $"INSERT INTO dbo.{Tablo} ({string.Join(", ", p.Select(x => $"[{x.ParameterName[1..]}]"))}) " +
-        $"OUTPUT INSERTED.Id VALUES ({string.Join(", ", p.Select(x => x.ParameterName))})";
+    // Ters tırnak (`Ad`), MySQL'e "bu bir sütun adıdır" der; ad özel bir kelimeyle aynı olsa bile karışmaz.
+    internal string EkleSql(IEnumerable<MySqlParameter> p) =>
+        $"INSERT INTO {Tablo} ({string.Join(", ", p.Select(x => $"`{x.ParameterName[1..]}`"))}) " +
+        $"VALUES ({string.Join(", ", p.Select(x => x.ParameterName))})";
 
-    internal string GuncelleSql(IEnumerable<SqlParameter> p) =>
-        $"UPDATE dbo.{Tablo} SET {string.Join(", ", p.Select(x => $"[{x.ParameterName[1..]}] = {x.ParameterName}"))} WHERE Id = @Id";
+    internal string GuncelleSql(IEnumerable<MySqlParameter> p) =>
+        $"UPDATE {Tablo} SET {string.Join(", ", p.Select(x => $"`{x.ParameterName[1..]}` = {x.ParameterName}"))} WHERE Id = @Id";
 
     public virtual void Ekle(T kayit)
     {
         ArgumentNullException.ThrowIfNull(kayit);
-        SqlParameter[] sutunlar = Sutunlar(kayit);
+        MySqlParameter[] sutunlar = Sutunlar(kayit);
         kayit.Id = Veritabani.EkleVeIdAl(EkleSql(sutunlar), sutunlar);
     }
 
     public void Guncelle(T kayit)
     {
         ArgumentNullException.ThrowIfNull(kayit);
-        SqlParameter[] sutunlar = Sutunlar(kayit);
+        MySqlParameter[] sutunlar = Sutunlar(kayit);
         if (Veritabani.Uygula(GuncelleSql(sutunlar), [.. sutunlar, Parametre("Id", kayit.Id)]) == 0) throw KayitYok(kayit.Id);
     }
 
     public void Sil(int id)
     {
-        if (Veritabani.Uygula($"DELETE FROM dbo.{Tablo} WHERE Id = @Id", Parametre("Id", id)) == 0) throw KayitYok(id);
+        if (Veritabani.Uygula($"DELETE FROM {Tablo} WHERE Id = @Id", Parametre("Id", id)) == 0) throw KayitYok(id);
     }
 
     public virtual T? IdIleGetir(int id) =>

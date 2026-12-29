@@ -25,7 +25,7 @@ public class EsyaFiltresi
 public class EsyaServisi
 {
     // Tür olarak SahteEsyaDeposu değil IEsyaDeposu yazıyor. Servis, arkada
-    // static liste mi yoksa SQL Server mı olduğunu bilmez ve bilmesi gerekmez.
+    // static liste mi yoksa MySQL mi olduğunu bilmez ve bilmesi gerekmez.
     private readonly IEsyaDeposu _esyaDeposu;
     private readonly IKayitDeposu<SilinenEsya> _geriDonusum;
     private readonly DepoServisi _depoServisi;

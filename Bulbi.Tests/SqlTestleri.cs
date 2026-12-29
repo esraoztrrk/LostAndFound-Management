@@ -1,18 +1,27 @@
+using System.Text.RegularExpressions;
+using System.Transactions;
 using Bulbi.BLL;
 using Bulbi.DAL;
 using Bulbi.Entities;
-using Microsoft.Data.SqlClient;
-using Microsoft.SqlServer.TransactSql.ScriptDom;
+using MySqlConnector;
 
 namespace Bulbi.Tests;
 
 /// <summary>
-/// Sunucu olmadan yapılabilen SQL denetimleri: betiklerin ve programdaki SQL cümlelerinin yazımı,
-/// ayar dosyasının okunması. Microsoft'un kendi T-SQL çözümleyicisi kullanılır.
+/// Sunucu olmadan yapılabilen SQL denetimleri: programdaki sütunlar betikteki tablolarla aynı mı, başka bir
+/// veritabanına ait yazım kalmış mı, ayar dosyası doğru okunuyor mu? SQL yazımını asıl denetleyen,
+/// aşağıdaki SqlSunucuTestleri'dir; cümleleri gerçek MySQL'de çalıştırır.
 /// </summary>
 public class SqlYazimTestleri
 {
-    private const string OrnekBaglanti = "Server=ornek;Database=ornek;Integrated Security=true";
+    private const string OrnekBaglanti = "Server=ornek;Database=ornek";
+
+    /// <summary>Programda sabit olarak yazılı SQL cümleleri.</summary>
+    internal static readonly string[] SabitCumleler =
+    [
+        SqlEsyaDeposu.SecSql, SqlEsyaDeposu.EkleSql, SqlEsyaDeposu.GuncelleSql, SqlEsyaDeposu.SilSql, SqlEsyaDeposu.GeriYukleSql,
+        SqlAyarDeposu.SecSql, SqlAyarDeposu.KaydetSql, SqlKullaniciDeposu.SecSql, SqlKullaniciDeposu.GuncelleSql, SqlVeritabani.HesapSaySql
+    ];
 
     /// <summary>Test klasöründen yukarı çıkarak projenin ana klasörünü (Bulbi.sln'in olduğu yer) bulur.</summary>
     internal static string ProjeKlasoru()
@@ -22,27 +31,24 @@ public class SqlYazimTestleri
         return klasor?.FullName ?? throw new DirectoryNotFoundException("Bulbi.sln bulunamadı.");
     }
 
-    private static void YazimiDogruOlmali(string sql)
+    /// <summary>MySQL'in tanımadığı, yalnızca SQL Server'da geçerli olan yazımlar cümlede bulunmamalı.</summary>
+    private static void MySqlYazimiOlmali(string sql)
     {
-        new TSql150Parser(initialQuotedIdentifiers: true).Parse(new StringReader(sql), out IList<ParseError> hatalar);
-        Assert.True(hatalar.Count == 0, string.Join("\n", hatalar.Select(h => $"Satır {h.Line}: {h.Message}")) + "\n" + sql);
+        foreach (string yabanci in new[] { "dbo.", "OUTPUT INSERTED", "NVARCHAR", "IDENTITY(", "DATETIME2", "GETDATE", "[", " N'" })
+            Assert.DoesNotContain(yabanci, sql, StringComparison.OrdinalIgnoreCase);
     }
 
     [Theory]
+    [InlineData("00_veritabani.sql")]
     [InlineData("01_tablolar.sql")]
     [InlineData("02_ornek_veri.sql")]
-    public void Betikler_YazimHatasiIcermez(string dosya) =>
-        YazimiDogruOlmali(File.ReadAllText(Path.Combine(ProjeKlasoru(), "database", dosya)));
+    public void Betikler_BaskaVeritabaniYazimiIcermez(string dosya) =>
+        MySqlYazimiOlmali(File.ReadAllText(Path.Combine(ProjeKlasoru(), "database", dosya)));
 
     [Fact]
-    public void ProgramdakiSqlCumleleri_YazimHatasiIcermez()
+    public void ProgramdakiSqlCumleleri_BetiktekiSutunlariKullanir()
     {
-        string[] cumleler =
-        [
-            SqlEsyaDeposu.SecSql, SqlEsyaDeposu.EkleSql, SqlEsyaDeposu.GuncelleSql, SqlEsyaDeposu.SilSql, SqlEsyaDeposu.GeriYukleSql,
-            SqlAyarDeposu.SecSql, SqlAyarDeposu.KaydetSql, SqlKullaniciDeposu.SecSql, SqlKullaniciDeposu.GuncelleSql, SqlVeritabani.HesapSaySql
-        ];
-        foreach (string sql in cumleler) YazimiDogruOlmali(sql);
+        foreach (string sql in SabitCumleler) MySqlYazimiOlmali(sql);
 
         var db = new SqlVeritabani(OrnekBaglanti); // bu testte hiç bağlantı açılmaz
         TabloDenetle(new SqlKategoriDeposu(db), new Kategori());
@@ -55,16 +61,16 @@ public class SqlYazimTestleri
         TabloDenetle(new SqlSilinenEsyaDeposu(db, new SqlEsyaDeposu(db)), new SilinenEsya { Esya = new StandartEsya("x") });
     }
 
-    /// <summary>Cümlelerin yazımı doğru mu ve kullanılan her sütun, betikteki tabloda gerçekten var mı?</summary>
+    /// <summary>Cümlelerde yabancı yazım var mı ve kullanılan her sütun, betikteki tabloda gerçekten var mı?</summary>
     private static void TabloDenetle<T>(SqlKayitDeposu<T> depo, T kayit) where T : class, IKayit
     {
-        SqlParameter[] sutunlar = depo.Sutunlar(kayit);
-        YazimiDogruOlmali(depo.SecSql);
-        YazimiDogruOlmali(depo.EkleSql(sutunlar));
-        YazimiDogruOlmali(depo.GuncelleSql(sutunlar));
+        MySqlParameter[] sutunlar = depo.Sutunlar(kayit);
+        MySqlYazimiOlmali(depo.SecSql);
+        MySqlYazimiOlmali(depo.EkleSql(sutunlar));
+        MySqlYazimiOlmali(depo.GuncelleSql(sutunlar));
 
         HashSet<string> tablo = BetiktekiSutunlar(depo.Tablo);
-        foreach (SqlParameter s in sutunlar) Assert.Contains(s.ParameterName[1..], tablo);
+        foreach (MySqlParameter s in sutunlar) Assert.Contains(s.ParameterName[1..], tablo);
     }
 
     [Fact]
@@ -76,17 +82,18 @@ public class SqlYazimTestleri
         string[] sutunlar = liste.Split(',', StringSplitOptions.TrimEntries);
 
         Assert.All(sutunlar, s => Assert.Contains(s, tablo));
-        // Id'yi SQL Server verir, Silindi varsayılan 0'dır; geri kalan her sütun yazılmalıdır.
+        // Id'yi MySQL verir, Silindi varsayılan 0'dır; geri kalan her sütun yazılmalıdır.
         Assert.Equal(tablo.Count - 2, sutunlar.Length);
     }
 
+    /// <summary>Betikteki CREATE TABLE bölümünden sütun adlarını okur. CONSTRAINT ile başlayan satırlar sütun değil, kuraldır.</summary>
     private static HashSet<string> BetiktekiSutunlar(string tabloAdi)
     {
         string betik = File.ReadAllText(Path.Combine(ProjeKlasoru(), "database", "01_tablolar.sql"));
-        var agac = (TSqlScript)new TSql150Parser(true).Parse(new StringReader(betik), out _);
-        CreateTableStatement tablo = agac.Batches.SelectMany(b => b.Statements).OfType<CreateTableStatement>()
-            .Single(t => t.SchemaObjectName.BaseIdentifier.Value == tabloAdi);
-        return tablo.Definition.ColumnDefinitions.Select(c => c.ColumnIdentifier.Value).ToHashSet();
+        Match tablo = Regex.Match(betik, $@"CREATE TABLE {tabloAdi}\s*\((.*?)\n\);", RegexOptions.Singleline);
+        Assert.True(tablo.Success, tabloAdi + " tablosu betikte bulunamadı");
+        return Regex.Matches(tablo.Groups[1].Value, @"^    ([A-Za-z]+) +(?:INT|VARCHAR|DATETIME|BOOLEAN|TINYINT|LONGBLOB|VARBINARY)\b", RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value).ToHashSet();
     }
 
     [Fact]
@@ -105,10 +112,13 @@ public class SqlYazimTestleri
         string yol = Path.GetTempFileName();
         try
         {
-            File.WriteAllText(yol, """{ "Veritabani": { "Sunucu": "okul", "VeritabaniAdi": "Bulbi", "KullaniciAdi": "g06", "Sifre": "a;b=c" } }""");
-            var cozulen = new SqlConnectionStringBuilder(BaglantiAyarlari.Oku(yol).BaglantiMetni());
-            Assert.Equal("okul", cozulen.DataSource);
+            File.WriteAllText(yol, """{ "Veritabani": { "Sunucu": "okul", "Port": 3307, "VeritabaniAdi": "Bulbi", "KullaniciAdi": "g06", "Sifre": "a;b=c" } }""");
+            var cozulen = new MySqlConnectionStringBuilder(BaglantiAyarlari.Oku(yol).BaglantiMetni());
+            Assert.Equal(("okul", 3307u), (cozulen.Server, cozulen.Port));
             Assert.Equal("a;b=c", cozulen.Password); // özel karakterli şifre bozulmadı
+
+            // Sertifika denetimi, açıkça kapatılmadıkça açık kalmalı.
+            Assert.Equal(MySqlSslMode.VerifyFull, cozulen.SslMode);
 
             File.WriteAllText(yol, "{ bozuk");
             Assert.Throws<VeritabaniHatasi>(() => BaglantiAyarlari.Oku(yol));
@@ -121,7 +131,7 @@ public class SqlYazimTestleri
 }
 
 /// <summary>
-/// Gerçek SQL Server isteyen testlerin işareti. BULBI_SQL ortam değişkeni yoksa test ATLANIR,
+/// Gerçek MySQL isteyen testlerin işareti. BULBI_SQL ortam değişkeni yoksa test ATLANIR,
 /// "başarılı" sayılmaz. Değişkene BOŞ bir deneme veritabanının bağlantı metni yazılır.
 /// </summary>
 public sealed class SqlFactAttribute : FactAttribute
@@ -129,11 +139,11 @@ public sealed class SqlFactAttribute : FactAttribute
     public SqlFactAttribute()
     {
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BULBI_SQL")))
-            Skip = "BULBI_SQL tanımlı değil: gerçek SQL Server testi atlandı.";
+            Skip = "BULBI_SQL tanımlı değil: gerçek MySQL testi atlandı.";
     }
 }
 
-/// <summary>Aynı iş kurallarını bu kez gerçek SQL Server üzerinde dener.</summary>
+/// <summary>Aynı iş kurallarını bu kez gerçek MySQL üzerinde dener.</summary>
 public class SqlSunucuTestleri
 {
     private static bool _kuruldu;
@@ -167,21 +177,17 @@ public class SqlSunucuTestleri
         _tanimlar = new TanimServisi(new SqlKategoriDeposu(_db), new SqlKonumDeposu(_db), bildirimler, _esyaDeposu, ayarlar, _islemler, _oturum);
     }
 
-    /// <summary>Boş veritabanında iki betiği bir kez çalıştırır. "GO" satırı betiği parçalara ayırır.</summary>
+    /// <summary>Boş veritabanında iki betiği bir kez çalıştırır. 00_veritabani.sql atlanır, çünkü deneme veritabanı zaten açılmıştır.</summary>
     private static void Kur(string baglanti)
     {
         if (_kuruldu || baglanti.Length == 0) return;
-        using var b = new SqlConnection(baglanti);
+        using var b = new MySqlConnection(baglanti);
         b.Open();
         foreach (string dosya in new[] { "01_tablolar.sql", "02_ornek_veri.sql" })
         {
             string metin = File.ReadAllText(Path.Combine(SqlYazimTestleri.ProjeKlasoru(), "database", dosya));
-            foreach (string parca in System.Text.RegularExpressions.Regex.Split(metin, @"^\s*GO\s*$", System.Text.RegularExpressions.RegexOptions.Multiline))
-            {
-                if (string.IsNullOrWhiteSpace(parca)) continue;
-                using var komut = new SqlCommand(parca, b);
-                komut.ExecuteNonQuery();
-            }
+            using var komut = new MySqlCommand(metin, b);
+            komut.ExecuteNonQuery();
         }
         _kuruldu = true;
     }
@@ -252,7 +258,8 @@ public class SqlSunucuTestleri
     [SqlFact]
     public void ZararliYazi_YalnizcaYaziOlarakKaydedilir()
     {
-        const string yazi = "'; DROP TABLE dbo.Bildirimler; --";
+        // MySQL'de ters bölü (\) özel anlam taşır, bu yüzden onu da deniyoruz.
+        const string yazi = @"\'; DROP TABLE Bildirimler; -- \";
         var esya = new StandartEsya(yazi) { Konum = "Koridor" };
         _esyalar.EsyaEkle(esya);
         Assert.Equal(yazi, _esyalar.Getir(esya.Id).Ad); // tablo silinseydi EsyaEkle bildirim yazarken hata verirdi
@@ -278,5 +285,37 @@ public class SqlSunucuTestleri
 
         _oturum.SifreDegistir("Bulbi123!", "YeniSifre1", "YeniSifre1");
         _oturum.SifreDegistir("YeniSifre1", "Bulbi123!", "Bulbi123!"); // diğer testler için eski haline
+    }
+
+    [SqlFact]
+    public void YarimKalanIslem_TamamenGeriAlinir()
+    {
+        int once = _esyalar.TumunuGetir().Count;
+        var esya = new StandartEsya("Yarım kalan kayıt") { Konum = "Koridor" };
+
+        // Programın kullandığı TekIslem ile aynı ayar; iç içe transaction'ların ayarı aynı olmalıdır.
+        var ayar = new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted };
+        using (new TransactionScope(TransactionScopeOption.Required, ayar))
+        {
+            _esyalar.EsyaEkle(esya);
+            Assert.Equal(once + 1, _esyalar.TumunuGetir().Count); // kendi içinde görünür
+        } // Complete() çağrılmadı: tam ortada elektrik kesilmiş gibi
+
+        Assert.Equal(once, _esyalar.TumunuGetir().Count);
+        Assert.DoesNotContain(_islemler.TumunuGetir(), i => i.EsyaId == esya.Id);
+    }
+
+    [SqlFact]
+    public void VeritabaniKurallari_ProgramAtlansaBileKorur()
+    {
+        var esya = new DegerliEsya("Kural denemesi") { Konum = "Koridor" };
+        _esyalar.EsyaEkle(esya);
+
+        // Program yerine doğrudan SQL yazan biri, değerli eşyayı numarasız teslim edilmiş gösteremez.
+        Assert.Throws<IsKuraliHatasi>(() => _db.Uygula(
+            "UPDATE Esyalar SET Durum = 1, TeslimAlanAdSoyad = 'X', TeslimTarihi = NOW(6), BolmeId = NULL WHERE Id = @Id", SqlVeritabani.Parametre("Id", esya.Id)));
+        // Kullanılan bir kategori silinemez (yabancı anahtar).
+        Assert.Throws<IsKuraliHatasi>(() => _db.Uygula("DELETE FROM Kategoriler WHERE Ad = 'Diğer'"));
+        Assert.Equal(EsyaDurumu.Bulundu, _esyalar.Getir(esya.Id).Durum);
     }
 }

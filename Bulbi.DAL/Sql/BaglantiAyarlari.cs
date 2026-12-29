@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Bulbi.Entities;
-using Microsoft.Data.SqlClient;
+using MySqlConnector;
 
 namespace Bulbi.DAL;
 
@@ -14,17 +14,18 @@ namespace Bulbi.DAL;
 public class BaglantiAyarlari
 {
     public string Sunucu { get; set; } = "";
+
+    /// <summary>MySQL'in dinlediği kapı numarası. Değiştirilmediyse 3306'dır.</summary>
+    public uint Port { get; set; } = 3306;
+
     public string VeritabaniAdi { get; set; } = "";
-
-    /// <summary>true ise Windows hesabıyla bağlanılır, kullanıcı adı ve şifre gerekmez.</summary>
-    public bool WindowsKimligi { get; set; }
-
     public string KullaniciAdi { get; set; } = "";
     public string Sifre { get; set; } = "";
 
     /// <summary>
-    /// Okul sunucusu kendi hazırladığı güvenlik sertifikasını kullanıyorsa true yapılır.
-    /// Yalnızca sunucuyu tanıyorsanız açın.
+    /// Sunucu kendi hazırladığı güvenlik sertifikasını kullanıyorsa true yapılır. Bilgisayara yeni kurulan
+    /// MySQL ve laboratuvar sunucuları genellikle böyledir. Bağlantı, sunucu destekliyorsa yine şifrelidir ama
+    /// sunucunun kimliği denetlenmez; bu yüzden yalnızca tanıdığınız sunucuda açın.
     /// </summary>
     public bool SertifikayaGuven { get; set; }
 
@@ -44,8 +45,8 @@ public class BaglantiAyarlari
 
             if (ayar.Dolu && string.IsNullOrWhiteSpace(ayar.VeritabaniAdi))
                 throw new VeritabaniHatasi("appsettings.json dosyasında VeritabaniAdi boş bırakılmış.");
-            if (ayar.Dolu && !ayar.WindowsKimligi && string.IsNullOrWhiteSpace(ayar.KullaniciAdi))
-                throw new VeritabaniHatasi("appsettings.json dosyasında KullaniciAdi boş. Windows hesabı kullanılacaksa WindowsKimligi değerini true yapın.");
+            if (ayar.Dolu && string.IsNullOrWhiteSpace(ayar.KullaniciAdi))
+                throw new VeritabaniHatasi("appsettings.json dosyasında KullaniciAdi boş bırakılmış.");
             return ayar;
         }
         catch (JsonException hata)
@@ -55,25 +56,24 @@ public class BaglantiAyarlari
     }
 
     /// <summary>
-    /// SqlConnectionStringBuilder, bağlantı metnini güvenli biçimde birleştirir;
+    /// MySqlConnectionStringBuilder, bağlantı metnini güvenli biçimde birleştirir;
     /// şifrede noktalı virgül gibi özel bir karakter olsa bile metin bozulmaz.
     /// </summary>
     public string BaglantiMetni()
     {
-        var kurucu = new SqlConnectionStringBuilder
+        var kurucu = new MySqlConnectionStringBuilder
         {
-            DataSource = Sunucu,
-            InitialCatalog = VeritabaniAdi,
-            IntegratedSecurity = WindowsKimligi,
-            TrustServerCertificate = SertifikayaGuven,
-            ConnectTimeout = 5, // sunucu kapalıysa program en çok 5 saniye beklesin
+            Server = Sunucu,
+            Port = Port,
+            Database = VeritabaniAdi,
+            UserID = KullaniciAdi,
+            Password = Sifre,
+            // VerifyFull: hep şifreli, ayrıca "bu gerçekten o sunucu mu?" diye bakar. Preferred: sunucu destekliyorsa şifreli.
+            SslMode = SertifikayaGuven ? MySqlSslMode.Preferred : MySqlSslMode.VerifyFull,
+            ConnectionTimeout = 5, // sunucu kapalıysa program en çok 5 saniye beklesin
+            UseXaTransactions = false, // tek sunucu kullandığımız için sıradan transaction yeterli (bkz. TekIslem)
             ApplicationName = "Bulbi"
         };
-        if (!WindowsKimligi)
-        {
-            kurucu.UserID = KullaniciAdi;
-            kurucu.Password = Sifre;
-        }
         return kurucu.ConnectionString;
     }
 }

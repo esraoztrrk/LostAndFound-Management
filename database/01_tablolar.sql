@@ -2,105 +2,128 @@
    BULBİ - Kayıp Eşya Yönetim Sistemi
    1. BETİK: tabloları ve tablolar arası ilişkileri oluşturur.
 
-   Nasıl çalıştırılır: SQL Server Management Studio'da BOŞ bir veritabanı seçin,
-   bu dosyayı açıp "Execute" düğmesine basın. Sonra 02_ornek_veri.sql'i çalıştırın.
+   MySQL 8.0.16 ve sonrası gerekir (daha eski sürümler CHECK kurallarını uygulamaz).
+
+   Nasıl çalıştırılır: MySQL Workbench'te BOŞ bir veritabanını çift tıklayıp seçin,
+   bu dosyayı açıp şimşek düğmesine basın. Sonra 02_ornek_veri.sql'i çalıştırın.
 
    Kısaltmalar:  PK = birincil anahtar   FK = yabancı anahtar (başka tabloya bağ)
                  UQ = aynısı iki kez olamaz   CK = değerin uyması gereken kural
    ============================================================================ */
-SET ANSI_NULLS ON;
-SET QUOTED_IDENTIFIER ON;
-GO
+SET NAMES utf8mb4;   -- Türkçe harfler bozulmadan gitsin
+
+-- Yeni tablolar Türkçe harf kurallarını kullansın (örneğin "ı" ile "i" ayrı harflerdir).
+ALTER DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
 
 /* ---------- Tanım tabloları ---------- */
 
-CREATE TABLE dbo.Kategoriler
+CREATE TABLE Kategoriler
 (
-    Id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Kategoriler PRIMARY KEY,
-    Ad NVARCHAR(60)      NOT NULL CONSTRAINT UQ_Kategoriler_Ad UNIQUE
+    Id INT         NOT NULL AUTO_INCREMENT,   -- AUTO_INCREMENT: numarayı MySQL kendisi verir
+    Ad VARCHAR(60) NOT NULL,
+    CONSTRAINT PK_Kategoriler PRIMARY KEY (Id),
+    CONSTRAINT UQ_Kategoriler_Ad UNIQUE (Ad)
 );
 
-CREATE TABLE dbo.Konumlar
+CREATE TABLE Konumlar
 (
-    Id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Konumlar PRIMARY KEY,
-    Ad NVARCHAR(60)      NOT NULL CONSTRAINT UQ_Konumlar_Ad UNIQUE
+    Id INT         NOT NULL AUTO_INCREMENT,
+    Ad VARCHAR(60) NOT NULL,
+    CONSTRAINT PK_Konumlar PRIMARY KEY (Id),
+    CONSTRAINT UQ_Konumlar_Ad UNIQUE (Ad)
 );
 
-CREATE TABLE dbo.DepoBolmeleri
+CREATE TABLE DepoBolmeleri
 (
-    Id    INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_DepoBolmeleri PRIMARY KEY,
-    Dolap NVARCHAR(10)      NOT NULL,
-    No    INT               NOT NULL CONSTRAINT CK_DepoBolmeleri_No CHECK (No BETWEEN 1 AND 99),
-    CONSTRAINT UQ_DepoBolmeleri UNIQUE (Dolap, No)   -- aynı dolapta aynı numara iki kez olamaz
+    Id    INT         NOT NULL AUTO_INCREMENT,
+    Dolap VARCHAR(10) NOT NULL,
+    No    INT         NOT NULL,
+    CONSTRAINT PK_DepoBolmeleri PRIMARY KEY (Id),
+    CONSTRAINT UQ_DepoBolmeleri UNIQUE (Dolap, No),   -- aynı dolapta aynı numara iki kez olamaz
+    CONSTRAINT CK_DepoBolmeleri_No CHECK (No BETWEEN 1 AND 99)
 );
 
-CREATE TABLE dbo.Kullanicilar
+CREATE TABLE Kullanicilar
 (
-    Id           INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Kullanicilar PRIMARY KEY,
-    KullaniciAdi NVARCHAR(50)      NOT NULL CONSTRAINT UQ_Kullanicilar_Ad UNIQUE,
-    Rol          TINYINT           NOT NULL CONSTRAINT CK_Kullanicilar_Rol CHECK (Rol IN (0, 1)),  -- 0 Görevli, 1 Yönetici
-    Tuz          VARBINARY(16)     NOT NULL,
-    SifreOzeti   VARBINARY(32)     NOT NULL   -- şifrenin kendisi hiçbir yerde saklanmaz
+    Id           INT           NOT NULL AUTO_INCREMENT,
+    -- Kullanıcı adında "ADMIN" ile "admin" aynı sayılsın diye Türkçe yerine genel harf kuralı seçildi.
+    KullaniciAdi VARCHAR(50)   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+    Rol          TINYINT       NOT NULL,   -- 0 Görevli, 1 Yönetici
+    Tuz          VARBINARY(16) NOT NULL,
+    SifreOzeti   VARBINARY(32) NOT NULL,   -- şifrenin kendisi hiçbir yerde saklanmaz
+    CONSTRAINT PK_Kullanicilar PRIMARY KEY (Id),
+    CONSTRAINT UQ_Kullanicilar_Ad UNIQUE (KullaniciAdi),
+    CONSTRAINT CK_Kullanicilar_Rol CHECK (Rol IN (0, 1))
 );
 
-CREATE TABLE dbo.KurumAyarlari
+CREATE TABLE KurumAyarlari
 (
-    Id                      INT            NOT NULL CONSTRAINT PK_KurumAyarlari PRIMARY KEY
-                                                    CONSTRAINT CK_KurumAyarlari_TekSatir CHECK (Id = 1),
-    KurumAdi                NVARCHAR(200)  NOT NULL,
-    Adres                   NVARCHAR(500)  NOT NULL CONSTRAINT DF_Ayar_Adres DEFAULT N'',
-    Telefon                 NVARCHAR(50)   NOT NULL CONSTRAINT DF_Ayar_Telefon DEFAULT N'',
-    GorevliAdi              NVARCHAR(200)  NOT NULL,
-    Logo                    VARBINARY(MAX) NULL,
-    SaklamaSuresiGun        INT            NOT NULL CONSTRAINT DF_Ayar_Saklama DEFAULT 60,
-    IlkUyariGun             INT            NOT NULL CONSTRAINT DF_Ayar_Uyari1 DEFAULT 7,
-    IkinciUyariGun          INT            NOT NULL CONSTRAINT DF_Ayar_Uyari2 DEFAULT 30,
-    OtomatikKilitDakika     INT            NOT NULL CONSTRAINT DF_Ayar_Kilit DEFAULT 10,
-    KisiselBilgileriMaskele BIT            NOT NULL CONSTRAINT DF_Ayar_Maske DEFAULT 1,
+    Id                      INT          NOT NULL,
+    KurumAdi                VARCHAR(200) NOT NULL,
+    Adres                   VARCHAR(500) NOT NULL DEFAULT '',
+    Telefon                 VARCHAR(50)  NOT NULL DEFAULT '',
+    GorevliAdi              VARCHAR(200) NOT NULL,
+    Logo                    LONGBLOB     NULL,
+    SaklamaSuresiGun        INT          NOT NULL DEFAULT 60,
+    IlkUyariGun             INT          NOT NULL DEFAULT 7,
+    IkinciUyariGun          INT          NOT NULL DEFAULT 30,
+    OtomatikKilitDakika     INT          NOT NULL DEFAULT 10,
+    KisiselBilgileriMaskele BOOLEAN      NOT NULL DEFAULT TRUE,
+    CONSTRAINT PK_KurumAyarlari PRIMARY KEY (Id),
+    CONSTRAINT CK_KurumAyarlari_TekSatir CHECK (Id = 1),
     CONSTRAINT CK_KurumAyarlari_Sureler CHECK (IlkUyariGun >= 1 AND IlkUyariGun < IkinciUyariGun AND IkinciUyariGun < SaklamaSuresiGun)
 );
-GO
 
 /* ---------- Ana tablo: bulunan eşyalar ----------
    DegerliEsya ve StandartEsya sınıflarının ikisi de bu tabloda durur.
    "Degerli" sütunu satırın hangi sınıfa ait olduğunu söyler.                       */
 
-CREATE TABLE dbo.Esyalar
+CREATE TABLE Esyalar
 (
-    Id                   INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Esyalar PRIMARY KEY,
-    KayitNo              NVARCHAR(20)      NOT NULL CONSTRAINT UQ_Esyalar_KayitNo UNIQUE,
-    KayitTarihi          DATETIME2         NOT NULL,
-    Degerli              BIT               NOT NULL,
-    Ad                   NVARCHAR(200)     NOT NULL,
-    BulunmaTarihi        DATETIME2         NOT NULL,
-    KategoriId           INT               NOT NULL CONSTRAINT FK_Esyalar_Kategoriler REFERENCES dbo.Kategoriler (Id),
-    Marka                NVARCHAR(200)     NOT NULL,
-    Model                NVARCHAR(200)     NOT NULL,
-    Renk                 NVARCHAR(200)     NOT NULL,
-    SeriNo               NVARCHAR(200)     NOT NULL,
-    KonumId              INT               NOT NULL CONSTRAINT FK_Esyalar_Konumlar REFERENCES dbo.Konumlar (Id),
-    BulanKisi            NVARCHAR(200)     NOT NULL,
-    BulanTelefon         NVARCHAR(50)      NOT NULL,
-    FizikselDurum        NVARCHAR(200)     NOT NULL,
-    AyirtEdiciOzellikler NVARCHAR(2000)    NOT NULL,
-    Aciklama             NVARCHAR(2000)    NOT NULL,
-    Fotograf             VARBINARY(MAX)    NULL,
-    BolmeId              INT               NULL     CONSTRAINT FK_Esyalar_DepoBolmeleri REFERENCES dbo.DepoBolmeleri (Id),
-    DepoGirisTarihi      DATETIME2         NULL,
+    Id                   INT           NOT NULL AUTO_INCREMENT,
+    KayitNo              VARCHAR(20)   NOT NULL,
+    KayitTarihi          DATETIME(6)   NOT NULL,
+    Degerli              BOOLEAN       NOT NULL,
+    Ad                   VARCHAR(200)  NOT NULL,
+    BulunmaTarihi        DATETIME(6)   NOT NULL,
+    KategoriId           INT           NOT NULL,
+    Marka                VARCHAR(200)  NOT NULL,
+    Model                VARCHAR(200)  NOT NULL,
+    Renk                 VARCHAR(200)  NOT NULL,
+    SeriNo               VARCHAR(200)  NOT NULL,
+    KonumId              INT           NOT NULL,
+    BulanKisi            VARCHAR(200)  NOT NULL,
+    BulanTelefon         VARCHAR(50)   NOT NULL,
+    FizikselDurum        VARCHAR(200)  NOT NULL,
+    AyirtEdiciOzellikler VARCHAR(2000) NOT NULL,
+    Aciklama             VARCHAR(2000) NOT NULL,
+    Fotograf             LONGBLOB      NULL,
+    BolmeId              INT           NULL,
+    DepoGirisTarihi      DATETIME(6)   NULL,
 
-    Durum                TINYINT           NOT NULL CONSTRAINT DF_Esyalar_Durum DEFAULT 0,   -- 0 Bulundu, 1 Teslim Edildi
-    TeslimAlanAdSoyad    NVARCHAR(200)     NULL,
-    TeslimAlanKimlikNo   NVARCHAR(50)      NULL,
-    TeslimAlanTelefon    NVARCHAR(50)      NULL,
-    TeslimAciklamasi     NVARCHAR(2000)    NULL,
-    TeslimEdenGorevli    NVARCHAR(200)     NULL,
-    TeslimTarihi         DATETIME2         NULL,
+    Durum                TINYINT       NOT NULL DEFAULT 0,   -- 0 Bulundu, 1 Teslim Edildi
+    TeslimAlanAdSoyad    VARCHAR(200)  NULL,
+    TeslimAlanKimlikNo   VARCHAR(50)   NULL,
+    TeslimAlanTelefon    VARCHAR(50)   NULL,
+    TeslimAciklamasi     VARCHAR(2000) NULL,
+    TeslimEdenGorevli    VARCHAR(200)  NULL,
+    TeslimTarihi         DATETIME(6)   NULL,
 
-    Silindi              BIT               NOT NULL CONSTRAINT DF_Esyalar_Silindi DEFAULT 0,  -- 1 = geri dönüşüm kutusunda
+    Silindi              BOOLEAN       NOT NULL DEFAULT FALSE,   -- TRUE = geri dönüşüm kutusunda
+
+    CONSTRAINT PK_Esyalar PRIMARY KEY (Id),
+    CONSTRAINT UQ_Esyalar_KayitNo UNIQUE (KayitNo),
+    -- Bir bölmede aynı anda tek eşya durabilir. MySQL'de UNIQUE, boş (NULL) değerleri saymaz;
+    -- bu yüzden bölmesi olmayan birden çok eşya olabilir.
+    CONSTRAINT UQ_Esyalar_Bolme UNIQUE (BolmeId),
+
+    CONSTRAINT FK_Esyalar_Kategoriler   FOREIGN KEY (KategoriId) REFERENCES Kategoriler (Id),
+    CONSTRAINT FK_Esyalar_Konumlar      FOREIGN KEY (KonumId)    REFERENCES Konumlar (Id),
+    CONSTRAINT FK_Esyalar_DepoBolmeleri FOREIGN KEY (BolmeId)    REFERENCES DepoBolmeleri (Id),
 
     -- Aşağıdaki kurallar programdaki iş kurallarının ikinci kapısıdır. Programı atlayıp doğrudan
     -- veritabanına yazan biri de aynı kurallara takılır.
-    CONSTRAINT CK_Esyalar_AdDolu CHECK (LEN(LTRIM(Ad)) > 0),
+    CONSTRAINT CK_Esyalar_AdDolu CHECK (CHAR_LENGTH(TRIM(Ad)) > 0),
     CONSTRAINT CK_Esyalar_TeslimBilgisi CHECK
     (
         (Durum = 0 AND TeslimTarihi IS NULL AND TeslimAlanAdSoyad IS NULL AND TeslimAlanKimlikNo IS NULL)
@@ -112,81 +135,89 @@ CREATE TABLE dbo.Esyalar
     CONSTRAINT CK_Esyalar_SilinenBolme CHECK (Silindi = 0 OR BolmeId IS NULL)
 );
 
--- Bir bölmede aynı anda tek eşya durabilir. Bölmesi olmayan (NULL) eşyalar bu kuralın dışındadır.
-CREATE UNIQUE INDEX UQ_Esyalar_Bolme ON dbo.Esyalar (BolmeId) WHERE BolmeId IS NOT NULL;
-CREATE INDEX IX_Esyalar_BulunmaTarihi ON dbo.Esyalar (BulunmaTarihi);
-GO
+CREATE INDEX IX_Esyalar_BulunmaTarihi ON Esyalar (BulunmaTarihi);
 
 /* ---------- Kayıp bildirimleri ---------- */
 
-CREATE TABLE dbo.KayipBildirimleri
+CREATE TABLE KayipBildirimleri
 (
-    Id                   INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_KayipBildirimleri PRIMARY KEY,
-    BildirimNo           NVARCHAR(20)      NOT NULL CONSTRAINT UQ_KayipBildirimleri_No UNIQUE,
-    BildirenAdSoyad      NVARCHAR(200)     NOT NULL,
-    Telefon              NVARCHAR(50)      NOT NULL,
-    Eposta               NVARCHAR(200)     NOT NULL,
-    EsyaAdi              NVARCHAR(200)     NOT NULL,
-    KategoriId           INT               NULL     CONSTRAINT FK_KayipBildirimleri_Kategoriler REFERENCES dbo.Kategoriler (Id),
-    Marka                NVARCHAR(200)     NOT NULL,
-    Model                NVARCHAR(200)     NOT NULL,
-    Renk                 NVARCHAR(200)     NOT NULL,
-    KonumId              INT               NULL     CONSTRAINT FK_KayipBildirimleri_Konumlar REFERENCES dbo.Konumlar (Id),
-    KaybolmaTarihi       DATETIME2         NOT NULL,
-    AyirtEdiciOzellikler NVARCHAR(2000)    NOT NULL,
-    Aciklama             NVARCHAR(2000)    NOT NULL,
-    Fotograf             VARBINARY(MAX)    NULL,
-    KayitTarihi          DATETIME2         NOT NULL,
-    Kapali               BIT               NOT NULL CONSTRAINT DF_KayipBildirimleri_Kapali DEFAULT 0,
-    KapanmaTarihi        DATETIME2         NULL,
-    KapanmaNedeni        NVARCHAR(500)     NOT NULL CONSTRAINT DF_KayipBildirimleri_Neden DEFAULT N''
+    Id                   INT           NOT NULL AUTO_INCREMENT,
+    BildirimNo           VARCHAR(20)   NOT NULL,
+    BildirenAdSoyad      VARCHAR(200)  NOT NULL,
+    Telefon              VARCHAR(50)   NOT NULL,
+    Eposta               VARCHAR(200)  NOT NULL,
+    EsyaAdi              VARCHAR(200)  NOT NULL,
+    KategoriId           INT           NULL,
+    Marka                VARCHAR(200)  NOT NULL,
+    Model                VARCHAR(200)  NOT NULL,
+    Renk                 VARCHAR(200)  NOT NULL,
+    KonumId              INT           NULL,
+    KaybolmaTarihi       DATETIME(6)   NOT NULL,
+    AyirtEdiciOzellikler VARCHAR(2000) NOT NULL,
+    Aciklama             VARCHAR(2000) NOT NULL,
+    Fotograf             LONGBLOB      NULL,
+    KayitTarihi          DATETIME(6)   NOT NULL,
+    Kapali               BOOLEAN       NOT NULL DEFAULT FALSE,
+    KapanmaTarihi        DATETIME(6)   NULL,
+    KapanmaNedeni        VARCHAR(500)  NOT NULL DEFAULT '',
+    CONSTRAINT PK_KayipBildirimleri PRIMARY KEY (Id),
+    CONSTRAINT UQ_KayipBildirimleri_No UNIQUE (BildirimNo),
+    CONSTRAINT FK_KayipBildirimleri_Kategoriler FOREIGN KEY (KategoriId) REFERENCES Kategoriler (Id),
+    CONSTRAINT FK_KayipBildirimleri_Konumlar    FOREIGN KEY (KonumId)    REFERENCES Konumlar (Id)
 );
-GO
 
 /* ---------- Eşyaya bağlı kayıtlar (bir eşyanın BİRDEN ÇOK işlemi ve bildirimi olabilir) ---------- */
 
-CREATE TABLE dbo.ReddedilenEslesmeler
+CREATE TABLE ReddedilenEslesmeler
 (
-    Id               INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ReddedilenEslesmeler PRIMARY KEY,
-    KayipBildirimiId INT               NOT NULL CONSTRAINT FK_Red_KayipBildirimleri REFERENCES dbo.KayipBildirimleri (Id),
-    EsyaId           INT               NOT NULL CONSTRAINT FK_Red_Esyalar REFERENCES dbo.Esyalar (Id),
-    CONSTRAINT UQ_ReddedilenEslesmeler UNIQUE (KayipBildirimiId, EsyaId)
+    Id               INT NOT NULL AUTO_INCREMENT,
+    KayipBildirimiId INT NOT NULL,
+    EsyaId           INT NOT NULL,
+    CONSTRAINT PK_ReddedilenEslesmeler PRIMARY KEY (Id),
+    CONSTRAINT UQ_ReddedilenEslesmeler UNIQUE (KayipBildirimiId, EsyaId),
+    CONSTRAINT FK_Red_KayipBildirimleri FOREIGN KEY (KayipBildirimiId) REFERENCES KayipBildirimleri (Id),
+    CONSTRAINT FK_Red_Esyalar           FOREIGN KEY (EsyaId)           REFERENCES Esyalar (Id)
 );
 
-CREATE TABLE dbo.SilinenEsyalar
+CREATE TABLE SilinenEsyalar
 (
-    Id            INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_SilinenEsyalar PRIMARY KEY,
-    EsyaId        INT               NOT NULL CONSTRAINT FK_SilinenEsyalar_Esyalar REFERENCES dbo.Esyalar (Id)
-                                             CONSTRAINT UQ_SilinenEsyalar_Esya UNIQUE,
-    SilinmeTarihi DATETIME2         NOT NULL,
-    EskiBolmeKodu NVARCHAR(20)      NULL
+    Id            INT         NOT NULL AUTO_INCREMENT,
+    EsyaId        INT         NOT NULL,
+    SilinmeTarihi DATETIME(6) NOT NULL,
+    EskiBolmeKodu VARCHAR(20) NULL,
+    CONSTRAINT PK_SilinenEsyalar PRIMARY KEY (Id),
+    CONSTRAINT UQ_SilinenEsyalar_Esya UNIQUE (EsyaId),
+    CONSTRAINT FK_SilinenEsyalar_Esyalar FOREIGN KEY (EsyaId) REFERENCES Esyalar (Id)
 );
 
-CREATE TABLE dbo.IslemKayitlari
+CREATE TABLE IslemKayitlari
 (
-    Id       INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_IslemKayitlari PRIMARY KEY,
-    Tarih    DATETIME2         NOT NULL,
-    Tur      TINYINT           NOT NULL,   -- IslemTuru enum'undaki sıra
-    Aciklama NVARCHAR(500)     NOT NULL,
-    EsyaId   INT               NULL     CONSTRAINT FK_IslemKayitlari_Esyalar REFERENCES dbo.Esyalar (Id)
+    Id       INT          NOT NULL AUTO_INCREMENT,
+    Tarih    DATETIME(6)  NOT NULL,
+    Tur      TINYINT      NOT NULL,   -- IslemTuru enum'undaki sıra
+    Aciklama VARCHAR(500) NOT NULL,
+    EsyaId   INT          NULL,
+    CONSTRAINT PK_IslemKayitlari PRIMARY KEY (Id),
+    CONSTRAINT FK_IslemKayitlari_Esyalar FOREIGN KEY (EsyaId) REFERENCES Esyalar (Id)
 );
-CREATE INDEX IX_IslemKayitlari_Esya ON dbo.IslemKayitlari (EsyaId);
 
-CREATE TABLE dbo.Bildirimler
+CREATE TABLE Bildirimler
 (
-    Id               INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Bildirimler PRIMARY KEY,
-    Tarih            DATETIME2         NOT NULL,
-    Tur              TINYINT           NOT NULL,   -- BildirimTuru enum'undaki sıra
-    Baslik           NVARCHAR(200)     NOT NULL,
-    Mesaj            NVARCHAR(500)     NOT NULL,
-    Okundu           BIT               NOT NULL CONSTRAINT DF_Bildirimler_Okundu DEFAULT 0,
-    EsyaId           INT               NULL     CONSTRAINT FK_Bildirimler_Esyalar REFERENCES dbo.Esyalar (Id),
-    KayipBildirimiId INT               NULL     CONSTRAINT FK_Bildirimler_KayipBildirimleri REFERENCES dbo.KayipBildirimleri (Id),
-    Anahtar          NVARCHAR(100)     NOT NULL CONSTRAINT UQ_Bildirimler_Anahtar UNIQUE   -- aynı uyarı iki kez oluşmaz
+    Id               INT          NOT NULL AUTO_INCREMENT,
+    Tarih            DATETIME(6)  NOT NULL,
+    Tur              TINYINT      NOT NULL,   -- BildirimTuru enum'undaki sıra
+    Baslik           VARCHAR(200) NOT NULL,
+    Mesaj            VARCHAR(500) NOT NULL,
+    Okundu           BOOLEAN      NOT NULL DEFAULT FALSE,
+    EsyaId           INT          NULL,
+    KayipBildirimiId INT          NULL,
+    Anahtar          VARCHAR(100) NOT NULL,
+    CONSTRAINT PK_Bildirimler PRIMARY KEY (Id),
+    CONSTRAINT UQ_Bildirimler_Anahtar UNIQUE (Anahtar),   -- aynı uyarı iki kez oluşmaz
+    CONSTRAINT FK_Bildirimler_Esyalar           FOREIGN KEY (EsyaId)           REFERENCES Esyalar (Id),
+    CONSTRAINT FK_Bildirimler_KayipBildirimleri FOREIGN KEY (KayipBildirimiId) REFERENCES KayipBildirimleri (Id)
 );
-GO
 
 /* ---------- Programın açılması için gereken tek satırlık ayar kaydı ---------- */
-INSERT INTO dbo.KurumAyarlari (Id, KurumAdi, GorevliAdi)
-VALUES (1, N'Üniversite Kayıp Eşya Birimi', N'Danışma ve Güvenlik Birimi');
-GO
+INSERT INTO KurumAyarlari (Id, KurumAdi, GorevliAdi)
+VALUES (1, 'Üniversite Kayıp Eşya Birimi', 'Danışma ve Güvenlik Birimi');

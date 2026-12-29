@@ -84,7 +84,7 @@ classDiagram
     IEsyaDeposu <|.. SqlEsyaDeposu
 ```
 
-**Arayüzü hangi ihtiyaç gerektirdi?** Veritabanı bilgileri sonradan verileceği için programın önce bellekte, sonra SQL Server'da çalışması gerekiyordu.
+**Arayüzü hangi ihtiyaç gerektirdi?** Veritabanı bilgileri sonradan verileceği için programın önce bellekte, sonra MySQL'de çalışması gerekiyordu.
 `IEsyaDeposu` sayesinde depo değişirken `EsyaServisi` ve formlar değişmez.
 
 ## 3. Teslim işleminin akışı
@@ -131,53 +131,53 @@ erDiagram
 
     Esyalar {
         int Id PK
-        nvarchar KayitNo UK
-        bit Degerli "1 DegerliEsya, 0 StandartEsya"
-        nvarchar Ad
-        datetime2 BulunmaTarihi
+        varchar KayitNo UK
+        boolean Degerli "1 DegerliEsya, 0 StandartEsya"
+        varchar Ad
+        datetime BulunmaTarihi
         int KategoriId FK
         int KonumId FK
         int BolmeId FK "boş olabilir"
         tinyint Durum "0 Bulundu, 1 Teslim Edildi"
-        nvarchar TeslimAlanAdSoyad
-        nvarchar TeslimAlanKimlikNo
-        datetime2 TeslimTarihi
-        bit Silindi
+        varchar TeslimAlanAdSoyad
+        varchar TeslimAlanKimlikNo
+        datetime TeslimTarihi
+        boolean Silindi
     }
     KayipBildirimleri {
         int Id PK
-        nvarchar BildirimNo UK
-        nvarchar BildirenAdSoyad
-        nvarchar EsyaAdi
+        varchar BildirimNo UK
+        varchar BildirenAdSoyad
+        varchar EsyaAdi
         int KategoriId FK
         int KonumId FK
-        datetime2 KaybolmaTarihi
-        bit Kapali
+        datetime KaybolmaTarihi
+        boolean Kapali
     }
     Kategoriler {
         int Id PK
-        nvarchar Ad UK
+        varchar Ad UK
     }
     Konumlar {
         int Id PK
-        nvarchar Ad UK
+        varchar Ad UK
     }
     DepoBolmeleri {
         int Id PK
-        nvarchar Dolap
+        varchar Dolap
         int No
     }
     IslemKayitlari {
         int Id PK
-        datetime2 Tarih
+        datetime Tarih
         tinyint Tur
-        nvarchar Aciklama
+        varchar Aciklama
         int EsyaId FK
     }
     Bildirimler {
         int Id PK
-        nvarchar Baslik
-        nvarchar Anahtar UK
+        varchar Baslik
+        varchar Anahtar UK
         int EsyaId FK
         int KayipBildirimiId FK
     }
@@ -189,19 +189,19 @@ erDiagram
     SilinenEsyalar {
         int Id PK
         int EsyaId FK
-        datetime2 SilinmeTarihi
+        datetime SilinmeTarihi
     }
     Kullanicilar {
         int Id PK
-        nvarchar KullaniciAdi UK
+        varchar KullaniciAdi UK
         tinyint Rol "0 Görevli, 1 Yönetici"
         varbinary Tuz
         varbinary SifreOzeti
     }
     KurumAyarlari {
         int Id PK "tek satır"
-        nvarchar KurumAdi
-        nvarchar GorevliAdi
+        varchar KurumAdi
+        varchar GorevliAdi
         int SaklamaSuresiGun
     }
 ```

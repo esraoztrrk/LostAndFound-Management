@@ -253,9 +253,9 @@ public partial class SayfaAyarlar : SayfaTabani
             ("Sürüm", "1.0.0"),
             ("Hazırlayan", "Esra Öztürk (G06)"),
             ("Ders projesi", "Nesne Yönelimli Programlama - Kayıp Eşya ve Teslim Takibi"),
-            ("Teknolojiler", "C#, .NET 10, Windows Forms, SQL Server"),
+            ("Teknolojiler", "C#, .NET 10, Windows Forms, MySQL"),
             ("Mimari", "Arayüz, iş katmanı, veri katmanı ve varlıklar"),
-            ("Veri", S.SqlKullaniliyor ? "SQL Server veritabanı" : "Program belleği (kapanınca başa döner)"),
+            ("Veri", S.SqlKullaniliyor ? "MySQL veritabanı" : "Program belleği (kapanınca başa döner)"),
             ("Kütüphaneler", "PDFsharp-MigraDoc, ClosedXML, FlashCap"),
             ("İkonlar", "Material Design Icons (Apache 2.0)"));
     }

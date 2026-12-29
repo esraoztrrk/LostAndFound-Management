@@ -17,7 +17,7 @@ public class SahteEsyaDeposu : IEsyaDeposu
     /// </summary>
     private static readonly List<KayipEsya> _esyalar = new();
 
-    /// <summary>En son verilen numara. SQL Server'daki otomatik artan (IDENTITY) sütunun karşılığı.</summary>
+    /// <summary>En son verilen numara. MySQL'deki otomatik artan (AUTO_INCREMENT) sütunun karşılığı.</summary>
     private static int _sonId;
 
     public void Ekle(KayipEsya esya)

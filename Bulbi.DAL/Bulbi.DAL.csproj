@@ -10,10 +10,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- SQL Server'a bağlanmak için Microsoft'un paketi (MIT lisanslı). -->
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
-    <!-- SqlClient bunun güvenlik açığı bulunan 10.0.15 sürümünü getiriyordu, düzeltilmiş sürüm seçildi. -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <!-- MySQL'e bağlanmak için kullanılan paket (MIT lisanslı). -->
+    <PackageReference Include="MySqlConnector" Version="3.1.0" />
   </ItemGroup>
 
   <!-- Test projesi, SQL cümlelerini denetleyebilmek için "internal" üyeleri görebilir. -->

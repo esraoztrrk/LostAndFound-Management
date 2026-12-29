@@ -3,19 +3,6 @@
 Nesne Yönelimli Programlama dersi dönem projesi  
 **Grup G06 - Esra Öztürk** · Konu: *Kayıp Eşya ve Teslim Takibi* (bireysel proje)
 
-![Ana sayfa](docs/ekranlar/ana-sayfa.png)
-
-<details>
-<summary>Diğer ekranlar</summary>
-
-![Kayıp bildir](docs/ekranlar/kayip-bildir.png)
-![Olası eşleşmeler](docs/ekranlar/eslesme.png)
-![Depo](docs/ekranlar/depo.png)
-![Raporlar](docs/ekranlar/raporlar.png)
-![Koyu tema](docs/ekranlar/ana-sayfa-koyu.png)
-
-</details>
-
 ## Projenin amacı
 
 Üniversite yerleşkesinde bulunan eşyalar danışma ve güvenlik birimine bırakılır. BULBİ bu eşyaları kaydeder,
@@ -42,8 +29,8 @@ Programı iki kişi türü kullanır:
 |---|---|---|
 | C# / .NET | .NET 10 (SDK 10.0.4xx) | Programlama dili ve çalışma ortamı |
 | Windows Forms | `net10.0-windows` | Ekranlar |
-| SQL Server | 2019 ve sonrası için yazıldı | Kalıcı veri (ayar dosyası doldurulunca) |
-| Microsoft.Data.SqlClient | 8.0.0 | SQL Server bağlantısı |
+| MySQL | 8.0.16 ve sonrası | Kalıcı veri (ayar dosyası doldurulunca) |
+| MySqlConnector | 3.1.0 | MySQL bağlantısı |
 | ClosedXML | 0.105.1 | Excel raporu |
 | PDFsharp-MigraDoc | 6.2.4 | PDF tutanak ve rapor |
 | FlashCap | 1.14.0 | Kameradan fotoğraf çekme |
@@ -66,18 +53,20 @@ dotnet run --project Bulbi.UI
 
 ### Giriş bilgileri
 
-| Hesap | Kullanıcı adı | Şifre |
-|---|---|---|
-| Yönetici | `admin` | `Bulbi123!` |
-| Görevli | `gorevli` | `Gorevli123!` |
+| Hesap | Kullanıcı adı |
+|---|---|
+| Yönetici | `admin` |
+| Görevli | `gorevli` |
+
+Bu depo herkese açık olduğu için şifreler burada yazılmaz, proje sahibinden istenir.
 
 Kişiler, telefonlar ve kimlik numaraları **uydurmadır**. Gerçek kullanımdan önce iki şifre de *Ayarlar → Güvenlik* bölümünden değiştirilmelidir.
 
 ## Veriler nerede duruyor?
 
-Program iki biçimde çalışır. SQL Server'a bağlıyken ekranın sol altında "SQL modu" yazar. *Ayarlar → Hakkında* bölümündeki "Veri" satırı da hangisinin çalıştığını gösterir.
+Program iki biçimde çalışır. MySQL'e bağlıyken ekranın sol altında "SQL modu" yazar. *Ayarlar → Hakkında* bölümündeki "Veri" satırı da hangisinin çalıştığını gösterir.
 
-| | Demo modu | SQL Server modu |
+| | Demo modu | MySQL modu |
 |---|---|---|
 | Ne zaman? | `appsettings.json` yoksa ya da `Sunucu` boşsa | `appsettings.json` doluysa |
 | Veri nerede? | Bellekteki `static List<KayipEsya>` listesinde | Sunucudaki veritabanında |
@@ -92,8 +81,8 @@ Program iki biçimde çalışır. SQL Server'a bağlıyken ekranın sol altında
 {
   "Veritabani": {
     "Sunucu": "SUNUCU-ADRESI",
+    "Port": 3306,
     "VeritabaniAdi": "VERITABANI-ADI",
-    "WindowsKimligi": false,
     "KullaniciAdi": "KULLANICI",
     "Sifre": "SIFRE",
     "SertifikayaGuven": false
@@ -101,10 +90,10 @@ Program iki biçimde çalışır. SQL Server'a bağlıyken ekranın sol altında
 }
 ```
 
-3. SQL Server Management Studio'da **boş** veritabanını seçip sırayla `database/01_tablolar.sql` ve `database/02_ornek_veri.sql` betiklerini çalıştırın.
+3. MySQL Workbench ya da phpMyAdmin'de **boş** veritabanını seçip sırayla `database/01_tablolar.sql` ve `database/02_ornek_veri.sql` betiklerini çalıştırın. Kendi bilgisayarınızda veritabanı yoksa önce `database/00_veritabani.sql` çalıştırılır.
 4. Programı yeniden başlatın.
 
-`appsettings.json` dosyası `.gitignore` içindedir, GitHub'a gitmez. Ayrıntılar: [SQL_SERVER_GECIS.md](SQL_SERVER_GECIS.md)
+`appsettings.json` dosyası `.gitignore` içindedir, GitHub'a gitmez. Ayrıntılar: [MYSQL_KURULUM.md](MYSQL_KURULUM.md)
 
 ## Kısa kullanım tarifi
 
@@ -143,7 +132,6 @@ Bulbi.sln
 ├── Bulbi.Tests      Birim testleri
 ├── database         SQL betikleri
 ├── docs             Kapsam, şemalar, senaryolar, bilinen eksikler, kaynaklar
-└── SunumGorselleri  Sunumda kullanılacak iki örnek fotoğraf
 ```
 
 ## Testler
@@ -152,7 +140,7 @@ Bulbi.sln
 dotnet test Bulbi.sln
 ```
 
-6 test gerçek bir SQL Server ister ve sunucu tanımlı değilse **atlanır**. Çalıştırma yolu: [SQL_SERVER_GECIS.md](SQL_SERVER_GECIS.md)
+8 test gerçek bir MySQL ister ve sunucu tanımlı değilse **atlanır**. Çalıştırma yolu: [MYSQL_KURULUM.md](MYSQL_KURULUM.md)
 
 ## Belgeler
 
@@ -160,7 +148,7 @@ dotnet test Bulbi.sln
 |---|---|
 | [TEKNIK_ACIKLAMA.md](TEKNIK_ACIKLAMA.md) | Nesne yönelimli programlama konuları projede nerede? |
 | [SUNUM_VE_SORULAR.md](SUNUM_VE_SORULAR.md) | Sunum metni ve 36 soru-cevap |
-| [SQL_SERVER_GECIS.md](SQL_SERVER_GECIS.md) | SQL Server'a geçiş |
+| [MYSQL_KURULUM.md](MYSQL_KURULUM.md) | MySQL kurulumu ve bağlantı |
 | [docs/KAPSAM.md](docs/KAPSAM.md) | Yapılanlar ve kapsam dışı kalanlar |
 | [docs/SINIF_VE_VERI_MODELI.md](docs/SINIF_VE_VERI_MODELI.md) | Sınıf ve tablo şemaları |
 | [docs/SENARYOLAR.md](docs/SENARYOLAR.md) | Kullanım senaryoları ve sonuçları |
@@ -170,5 +158,5 @@ dotnet test Bulbi.sln
 
 ## Bağlantılar
 
-- Proje panosu: *(GitHub Projects bağlantısı buraya yazılacak)*
+- Proje panosu: [LostAndFound - Görev Takip Panosu](https://github.com/users/esraoztrrk/projects/2)
 - Son çalışan sürüm: *(etiket ve commit numarası buraya yazılacak)*

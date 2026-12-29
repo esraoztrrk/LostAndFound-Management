@@ -38,7 +38,7 @@ Açılabilecek issue örnekleri:
 | Eşya kaydı ve listeleme ekranı | 10 |
 | Teslim ekranı ve ikinci teslim uyarısı | 10 |
 | Bölüm sunucusuna bağlanma, betikleri çalıştırma | 12 |
-| Altı senaryoyu SQL Server ile deneme | 12 |
+| Altı senaryoyu MySQL ile deneme | 12 |
 | README ve sunum hazırlığı | 13 |
 | Haftalık ilerleme kaydı | her hafta |
 
